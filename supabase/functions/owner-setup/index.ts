@@ -14,10 +14,13 @@ Deno.serve(async req => {
  const existing=await admin.auth.admin.listUsers({page:1,perPage:1});
  if(existing.error) throw existing.error;
  if(existing.data.users.length) return new Response(JSON.stringify({error:'Личный аккаунт уже создан. Войдите с паролем.'}),{status:409,headers});
- const {error}=await admin.auth.admin.createUser({email,password,email_confirm:true,app_metadata:{finances_owner:true}});
+ const ownerId=crypto.randomUUID();
+ const reserved=await admin.rpc('reserve_finance_owner',{owner_id:ownerId});
+ if(reserved.error)throw reserved.error;
+ const {error}=await admin.auth.admin.createUser({id:ownerId,email,password,email_confirm:true,app_metadata:{finances_owner:true}});
  if(error) throw error;
  const {data:backupKey}=await admin.rpc('finance_backup_key');
  if(backupKey) await fetch(Deno.env.get('SUPABASE_URL')!+'/functions/v1/finance-backup',{method:'POST',headers:{'x-backup-token':backupKey,'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
  return new Response(JSON.stringify({ok:true}),{headers});
- }catch {return new Response(JSON.stringify({error:'Не удалось создать аккаунт. Проверьте данные или попробуйте войти.'}),{status:400,headers});}
+ }catch (error) {console.error('Owner setup error',error.message);return new Response(JSON.stringify({error:'Не удалось создать аккаунт. Проверьте данные или попробуйте войти.'}),{status:400,headers});}
 });
