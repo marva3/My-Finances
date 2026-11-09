@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {build} from 'esbuild';
+const wait=()=>new Promise(r=>setTimeout(r,40));
+test('demo UI supports account and operation CRUD, filters and cross-currency transfers',async()=>{
+ const out=await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',platform:'browser'});
+ const dom=new JSDOM('<div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>',{url:'https://finances.test',runScripts:'outside-only'});const w=dom.window;
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};w.confirm=()=>true;
+ w.fetch=()=>Promise.reject(Error('Network must not be used by demo'));w.eval(out.outputFiles[0].text);await wait();
+ assert.ok(w.document.querySelector('#login-form'));w.document.querySelector('#try-demo').click();
+ assert.match(w.document.body.textContent,/Деньги под контролем/);
+ const click=s=>{const el=w.document.querySelector(s);assert.ok(el,s);el.click();};
+ click('[data-page="accounts"]');click('#new-account');
+ let f=w.document.querySelector('#account-form');f.elements.name.value='Test account';f.elements.opening.value='100';f.elements.currency.value='USD';f.dispatchEvent(new w.Event('submit',{cancelable:true}));await wait();assert.match(w.document.body.textContent,/Test account/);
+ click('[data-page="operations"]');click('#add');f=w.document.querySelector('#operation-form');f.elements.amount.value='125.50';f.elements.note.value='Test expense';f.dispatchEvent(new w.Event('submit',{cancelable:true}));await wait();assert.match(w.document.querySelector('#operation-results').textContent,/Test expense/);
+ const edit=w.document.querySelector('[data-edit]');edit.click();f=w.document.querySelector('#operation-form');f.elements.amount.value='150';f.elements.note.value='Edited expense';f.dispatchEvent(new w.Event('submit',{cancelable:true}));await wait();assert.match(w.document.querySelector('#operation-results').textContent,/Edited expense/);
+ let search=w.document.querySelector('#search');search.value='no-match';search.dispatchEvent(new w.Event('input'));assert.match(w.document.querySelector('#operation-results').textContent,/Пока нет операций/);search.value='';search.dispatchEvent(new w.Event('input'));
+ click('#add');f=w.document.querySelector('#operation-form');f.querySelector('[value="transfer"]').click();f.elements.amount.value='1000';f.elements.to_account_id.value='c';f.elements.received.value='1';f.elements.note.value='Exchange test';f.dispatchEvent(new w.Event('submit',{cancelable:true}));await wait();assert.match(w.document.querySelector('#operation-results').textContent,/Exchange test/);
+ w.document.querySelector('[data-delete]').click();await wait();assert.doesNotMatch(w.document.querySelector('#operation-results').textContent,/Exchange test/);
+ click('[data-page="settings"]');assert.match(w.document.body.textContent,/Резервные копии/);
+ click('#signout');assert.ok(w.document.querySelector('#login-form'));dom.window.close();
+});

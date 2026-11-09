@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {toMinor,balance,summary,csv} from '../src/finance.js';
+test('money is parsed without floating point rounding',()=>{assert.equal(toMinor('0,29'),29);assert.equal(toMinor('12 500.50'),1250050);assert.equal(toMinor('-25.01'),-2501);for(const v of ['NaN','1e3','2.999','','Infinity'])assert.throws(()=>toMinor(v));});
+const accounts=[{id:'uzs',currency:'UZS',opening_minor:100000},{id:'usd',currency:'USD',opening_minor:5000}];
+const ops=[{id:'1',account_id:'uzs',kind:'income',amount_minor:30000,category:'Зарплата',occurred_on:'2026-11-01'},{id:'2',account_id:'uzs',kind:'expense',amount_minor:15000,category:'Еда',occurred_on:'2026-11-02'},{id:'3',account_id:'uzs',to_account_id:'usd',kind:'transfer',amount_minor:20000,received_minor:160,category:'Перевод',occurred_on:'2026-11-02'},{id:'4',account_id:'usd',kind:'expense',amount_minor:100,category:'Подписки',occurred_on:'2026-10-01'}];
+test('cross-currency transfer adjusts both balances independently',()=>{assert.equal(balance(accounts[0],ops),95000);assert.equal(balance(accounts[1],ops),5060);});
+test('monthly summaries exclude transfers, other currencies and other months',()=>{assert.deepEqual(summary(accounts,ops,'2026-11','UZS'),{income:30000,expense:15000,categories:{Еда:15000}});assert.equal(summary(accounts,ops,'2026-11','USD').expense,0);assert.equal(summary(accounts,ops,'2026-10','USD').expense,100);});
+test('editing and removing operations recalculate balances from source records',()=>{assert.equal(balance(accounts[0],ops.filter(o=>o.id!=='2')),110000);assert.equal(balance(accounts[0],ops.map(o=>o.id==='2'?{...o,amount_minor:10000}:o)),100000);});
+test('CSV escapes quotes and neutralizes spreadsheet formulas',()=>{const out=csv([['=HYPERLINK("bad")','a;b','text\nnext']]);assert.ok(out.includes("'=HYPERLINK"));assert.ok(out.includes('"a;b"'));assert.ok(out.includes('""bad""'));});

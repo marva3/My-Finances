@@ -1,0 +1,30 @@
+{
+  "name": "finances",
+  "version": "0.1.0",
+  "description": "A place where i can control all my finances",
+  "main": "index.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marva3/Marva-s-first-project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/marva3/Marva-s-first-project/issues"
+  },
+  "homepage": "https://github.com/marva3/Marva-s-first-project#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.0",
+    "esbuild": "0.28.2",
+    "lucide": "1.70.0"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.0"
+  }
+}
