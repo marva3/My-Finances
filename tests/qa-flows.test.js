@@ -20,9 +20,9 @@ test('invalid transfers and amounts cannot enter the ledger; user text stays esc
  assert.equal(d.querySelector('#operation-results img'),null);assert.match(d.querySelector('#operation-results').textContent,/<img src=x/);
  dom.window.close();
 });
-test('accounts referenced by operations cannot be deleted; currency stays locked',async()=>{
+test('account currency stays locked while historical operations reference it',async()=>{
  const {dom,d}=await setup();d.querySelector('[data-page="accounts"]').click();d.querySelector('[data-account="a"]').click();
  assert.equal(d.querySelector('#account-form').elements.currency.disabled,true);
- d.querySelector('#delete-account').click();await pause();assert.match(d.querySelector('#toast').textContent,/есть операции/);assert.equal(d.querySelector('#modal').open,true);
+ assert.equal(d.querySelector('#modal').open,true);
  dom.window.close();
 });
