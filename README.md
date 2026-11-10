@@ -27,7 +27,8 @@ npm run build
 ## Инфраструктура
 
 - Supabase: **Finances**, ref `gzddhjuixuklmhcahdcl`, регион Mumbai (`ap-south-1`). Axion не используется.
-- Хостинг: Sites, приватный доступ владельца. Идентификатор находится в `.openai/hosting.json`.
+- Основной хостинг: Vercel — https://finances-zirabad.vercel.app. Защита Vercel сохранена. Детали и статус Git-подключения: `docs/VERCEL.md`.
+- Предыдущая публикация Sites сохранена как резервная. Идентификатор находится в `.openai/hosting.json`.
 - В браузере используется только publishable key; это публичный идентификатор, не административный секрет.
 - Service role доступен только серверным Edge Functions через защищённые переменные Supabase.
 - Для финансовых таблиц включены RLS и проверки владения. Связи между счетами и операциями учитывают user_id.
