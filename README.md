@@ -71,4 +71,6 @@ npm run build
 
 ### Статус выпуска v0.2.1
 
-Кандидат готов. SQL `supabase/account-lifecycle.sql` ещё не применён: встроенные подтверждения Supabase истекли. До подтверждения миграции интерфейс v0.2.1 не публикуется. После миграции нужно выполнить транзакционные проверки `tests/sql/account-lifecycle.sql` (временные записи откатываются), Supabase advisors и публикацию на существующий Vercel project.
+Миграция `supabase/migrations/20261110180455_account_lifecycle.sql` применена. Транзакционные проверки `tests/sql/account-lifecycle.sql` прошли: архив, неверное подтверждение, атомарная копия/удаление и изоляция RLS. Все временные записи откачены. 17 автоматических тестов проходят. Проверка браузером защищённой публикации Vercel пока не выполнена: доступ не расширялся.
+
+Supabase Security Advisor дополнительно сообщает, что проверка паролей по базе утечек отключена: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection. Две информационные записи об отсутствии RLS-политик в private.backup_config/private.pending_owner ожидаемы: эти внутренние таблицы закрыты для клиентских ролей.
