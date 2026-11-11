@@ -5,7 +5,7 @@ Production: https://finances-zirabad.vercel.app
 - Project: `finances` / `prj_nyL7pDqoRd2FXAoAaiAUbJif8QAm`
 - Team: `zirabad` / `team_wGsTfZo8ij25asjD0Hs4mfwS`
 - First deployment: `dpl_FXBmEX7i5DHebykaNhJpJ8WdbT6k`
-- Application: v0.2.1
+- Application: v0.3.0
 - Deployed source: `f52eb357887369fd6a80fd6ea874317eab9d300c`
 - Build: `npm ci`, `npm run build`, static output `dist`, Node 24.
 - Deployment Protection follows the team's default; it was not disabled.

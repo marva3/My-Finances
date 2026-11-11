@@ -12,6 +12,7 @@ test('authenticated mutation uses server-generated records and rejected writes s
  let rows=[],reject=false;const requests=[];
  w.fetch=async(input,init={})=>{const url=new URL(typeof input==='string'?input:input.url);const method=init.method||'GET';requests.push({path:url.pathname,method});let payload=init.body?JSON.parse(init.body):null;const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});
  if(url.pathname==='/rest/v1/accounts')return json([account]);
+ if(url.pathname==='/rest/v1/monthly_budgets')return json([]);
  if(url.pathname==='/rest/v1/operations'){
   if(method==='POST'){if(reject)return json({message:'Fixture rejected write',code:'23514'},400);let record={...payload,id:'10000000-0000-4000-8000-000000000101',user_id:uid,created_at:new Date().toISOString()};rows.push(record);return json((new Headers(init.headers).get('accept')||'').includes('object')?record:[record],201);}
   if(method==='PATCH'){rows=rows.map(r=>({...r,...payload}));return json(rows[0]);}
