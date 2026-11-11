@@ -45,3 +45,6 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 /* Keep hovered controls legible after changing to the dark theme. */
 [data-theme=dark] #theme-toggle:hover,[data-theme=dark] #theme-toggle:focus-visible,[data-theme=dark] .theme-toggle:hover,[data-theme=dark] .theme-toggle:focus-visible{background:#21463f;color:#d5ffee;border-color:#68d9bc;filter:none}
 [data-theme=dark] .secondary:hover,[data-theme=dark] .secondary:focus-visible{background:#1b3b42;color:#e7f7f2;border-color:#68d9bc;filter:none}
+#show-signup,#show-verification{display:flex;margin-top:14px;min-height:40px}#signup-form,#verify-form{margin-top:18px}#signup-form label,#verify-form label{margin-bottom:15px}
+@media(max-width:550px){.sidebar{height:calc(72px + env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.main{padding-bottom:calc(103px + env(safe-area-inset-bottom))}}
+.operation-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}#telegram-result{margin-top:12px;font-size:13px;color:var(--muted)}

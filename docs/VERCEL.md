@@ -5,10 +5,10 @@ Production: https://finances-zirabad.vercel.app
 - Project: `finances` / `prj_nyL7pDqoRd2FXAoAaiAUbJif8QAm`
 - Team: `zirabad` / `team_wGsTfZo8ij25asjD0Hs4mfwS`
 - First deployment: `dpl_FXBmEX7i5DHebykaNhJpJ8WdbT6k`
-- Application: v0.3.0
+- Application: v0.4.0
 - Deployed source: `f52eb357887369fd6a80fd6ea874317eab9d300c`
 - Build: `npm ci`, `npm run build`, static output `dist`, Node 24.
-- Deployment Protection follows the team's default; it was not disabled.
+- Production is public. Vercel Authentication remains enabled for preview deployments only.
 
 Vercel rejected Git import because the account has no GitHub Login Connection. The current release was uploaded from the reviewed GitHub source through the authenticated Vercel API. Automatic deployment on Git pushes is **not yet connected**. Connect GitHub in Vercel account settings, then connect `marva3/Marva-s-first-project` to this existing project; do not create a second project.
 

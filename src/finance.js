@@ -11,10 +11,12 @@ export function toMinor(value){
 }
 export function balance(account,operations){return operations.reduce((sum,o)=>sum+(o.account_id===account.id?(o.kind==='income'?Number(o.amount_minor):-Number(o.amount_minor)):0)+(o.to_account_id===account.id?Number(o.received_minor):0),Number(account.opening_minor));}
 export function summary(accounts,operations,month,currency){
- const selected=operations.filter(o=>o.occurred_on.startsWith(month)&&accounts.find(a=>a.id===o.account_id)?.currency===currency&&o.kind!=='transfer');
+ const accountCurrencies=new Map(accounts.map(a=>[a.id,a.currency]));
+ const selected=operations.filter(o=>o.occurred_on.startsWith(month)&&accountCurrencies.get(o.account_id)===currency&&o.kind!=='transfer');
  return {income:selected.filter(o=>o.kind==='income').reduce((n,o)=>n+Number(o.amount_minor),0),expense:selected.filter(o=>o.kind==='expense').reduce((n,o)=>n+Number(o.amount_minor),0),categories:Object.fromEntries(selected.filter(o=>o.kind==='expense').reduce((m,o)=>(m.set(o.category,(m.get(o.category)||0)+Number(o.amount_minor)),m),new Map()))};
 }
-export function money(minor,currency='UZS'){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(minor)/100)+' '+currency;}
+const moneyFormatter=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+export function money(minor,currency='UZS'){return moneyFormatter.format(Number(minor)/100)+' '+currency;}
 export function localDate(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tashkent'}).format(new Date());}
 export function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(';')).join('\r\n');}
 export function previousMonth(month){const [y,m]=month.split('-').map(Number);return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`;}

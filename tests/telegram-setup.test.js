@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createSetupHandler} from '../api/telegram-setup.js';
+function res(){return {statusCode:0,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.statusCode=n;return this;},json(v){this.body=v;return this;}};}
+test('Telegram setup accepts only a verified owner session and configured bot',async()=>{let configured=0,uid='other';const env={TELEGRAM_SETUP_USER_ID:'owner',TELEGRAM_BOT_TOKEN:'fixture',TELEGRAM_WEBHOOK_SECRET:'fixture'};const handler=createSetupHandler({env,fetchImpl:async()=>new Response(JSON.stringify({id:uid}),{status:200}),configure:async()=>{configured++;return {username:'FinancesTestBot'};}});
+let out=res();await handler({method:'POST',headers:{}},out);assert.equal(out.statusCode,401);
+out=res();await handler({method:'POST',headers:{authorization:'Bearer fixture.token'}},out);assert.equal(out.statusCode,403);assert.equal(configured,0);
+uid='owner';out=res();await handler({method:'POST',headers:{authorization:'Bearer fixture.token'}},out);assert.equal(out.statusCode,200);assert.equal(out.body.url,'https://t.me/FinancesTestBot');assert.equal(configured,1);
+});
+test('Telegram setup fails closed without token and does not reveal upstream details',async()=>{let configured=false;const env={TELEGRAM_SETUP_USER_ID:'owner'};const handler=createSetupHandler({env,fetchImpl:async()=>new Response(JSON.stringify({id:'owner'}),{status:200}),configure:async()=>{configured=true;}});const out=res();await handler({method:'POST',headers:{authorization:'Bearer fixture.token'}},out);assert.equal(out.statusCode,503);assert.equal(configured,false);assert.equal(out.headers['Cache-Control'],'no-store');});

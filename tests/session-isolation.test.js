@@ -1,0 +1,35 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {build} from 'esbuild';
+const wait=()=>new Promise(r=>setTimeout(r,60));
+test('a late previous-account response cannot overwrite data after cross-tab account switch',async()=>{
+ const out=await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',platform:'browser'});
+ const dom=new JSDOM('<div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>',{url:'https://finances.test',runScripts:'outside-only'}),w=dom.window,d=w.document;
+ w.Headers=Headers;w.Response=Response;w.Request=Request;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+ const channels=[];w.BroadcastChannel=class{constructor(){this.listeners=[];channels.push(this);}addEventListener(_event,fn){this.listeners.push(fn);}postMessage(){}close(){}async emit(event,session){await Promise.all(this.listeners.map(fn=>fn({data:{event,session}})));}};
+ const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+ function session(id,email){return {access_token:b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,exp:4102444800,role:'authenticated'})+'.signature',refresh_token:'fixture-refresh',expires_at:4102444800,token_type:'bearer',user:{id,email,app_metadata:{},user_metadata:{},aud:'authenticated',created_at:'2026-11-11T00:00:00Z'}};}
+ const userA='83000000-0000-4000-8000-000000000001',userB='83000000-0000-4000-8000-000000000002',a=session(userA,'a@example.invalid'),b=session(userB,'b@example.invalid');
+ const key='sb-gzddhjuixuklmhcahdcl-auth-token';w.localStorage.setItem(key,JSON.stringify(a));let releaseA;
+ const json=x=>new Response(JSON.stringify(x),{status:200,headers:{'Content-Type':'application/json'}});
+ w.fetch=async(input,init={})=>{const u=new URL(typeof input==='string'?input:input.url);if(u.pathname==='/rest/v1/accounts'){const authorization=new Headers(init.headers).get('authorization')||'';const payload=JSON.parse(Buffer.from(authorization.replace(/^Bearer /,'').split('.')[1],'base64url').toString());const id=payload.sub;const rows=[{id:id===userA?'a':'b',user_id:id,name:id===userA?'Previous A account':'Current B account',currency:'UZS',opening_minor:10000,last_four:'',created_at:'2026-11-11T00:00:00Z'}];if(id===userA)return new Promise(resolve=>{releaseA=()=>resolve(json(rows));});return json(rows);}if(['/rest/v1/operations','/rest/v1/monthly_budgets'].includes(u.pathname))return json([]);throw Error('Unexpected mocked request '+u.pathname);};
+ w.eval(out.outputFiles[0].text);await wait();await wait();assert.ok(releaseA,'Initial previous-user request must still be pending');
+ w.localStorage.setItem(key,JSON.stringify(b));await channels[0].emit('SIGNED_IN',b);await wait();await wait();assert.match(d.body.textContent,/Current B account/);
+ releaseA();await wait();await wait();assert.match(d.body.textContent,/Current B account/);assert.doesNotMatch(d.body.textContent,/Previous A account/);
+ await channels[0].emit('SIGNED_OUT',null);await wait();assert.ok(d.querySelector('#login-form'));assert.doesNotMatch(d.body.textContent,/Current B account|Previous A account/);dom.window.close();
+});
+
+test('a pending previous-account write and open modal cannot leak into the next account',async()=>{
+ const out=await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',platform:'browser'});
+ const dom=new JSDOM('<div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>',{url:'https://finances.test',runScripts:'outside-only'}),w=dom.window,d=w.document;
+ w.Headers=Headers;w.Response=Response;w.Request=Request;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+ const channels=[];w.BroadcastChannel=class{constructor(){this.listeners=[];channels.push(this);}addEventListener(_event,fn){this.listeners.push(fn);}postMessage(){}close(){}async emit(event,session){await Promise.all(this.listeners.map(fn=>fn({data:{event,session}})));}};
+ const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+ function session(id,email){return {access_token:b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,exp:4102444800,role:'authenticated'})+'.signature',refresh_token:'fixture-refresh',expires_at:4102444800,token_type:'bearer',user:{id,email,app_metadata:{},user_metadata:{},aud:'authenticated',created_at:'2026-11-11T00:00:00Z'}};}
+ const userA='83000000-0000-4000-8000-000000000001',userB='83000000-0000-4000-8000-000000000002',a=session(userA,'a@example.invalid'),b=session(userB,'b@example.invalid');
+ const key='sb-gzddhjuixuklmhcahdcl-auth-token';w.localStorage.setItem(key,JSON.stringify(a));let releaseA;
+ const json=x=>new Response(JSON.stringify(x),{status:200,headers:{'Content-Type':'application/json'}});
+ w.fetch=async(input,init={})=>{const u=new URL(typeof input==='string'?input:input.url);if(u.pathname==='/rest/v1/accounts'){const authorization=new Headers(init.headers).get('authorization')||'';const payload=JSON.parse(Buffer.from(authorization.replace(/^Bearer /,'').split('.')[1],'base64url').toString());const id=payload.sub;const rows=[{id:id===userA?'a':'b',user_id:id,name:id===userA?'Previous A account':'Current B account',currency:'UZS',opening_minor:10000,last_four:'',created_at:'2026-11-11T00:00:00Z'}];return json(rows);}if(u.pathname==='/rest/v1/operations'&&init.method==='POST'){const payload=JSON.parse(init.body);return new Promise(resolve=>{releaseA=()=>resolve(json({...payload,id:'83000000-0000-4000-8000-000000000101',user_id:userA,created_at:new Date().toISOString()}));});}if(['/rest/v1/operations','/rest/v1/monthly_budgets'].includes(u.pathname))return json([]);throw Error('Unexpected mocked request '+u.pathname);};
+ w.eval(out.outputFiles[0].text);await wait();await wait();assert.match(d.body.textContent,/Previous A account/);d.querySelector('[data-page=operations]').click();d.querySelector('#add').click();const form=d.querySelector('#operation-form');form.elements.amount.value='7';form.elements.note.value='Private note from A pending write';form.dispatchEvent(new w.Event('submit',{cancelable:true}));await wait();assert.ok(releaseA,'Previous-account POST must still be pending');
+ w.localStorage.setItem(key,JSON.stringify(b));await channels[0].emit('SIGNED_IN',b);await wait();await wait();assert.match(d.body.textContent,/Current B account/);assert.equal(d.querySelector('#modal').open,false,'Account switch closes the previous account dialog');assert.equal(d.querySelector('#modal #operation-form'),null,'Previous account form must be cleared, not just hidden');
+ releaseA();await wait();await wait();assert.match(d.body.textContent,/Current B account/);assert.doesNotMatch(d.body.textContent,/Previous A account|Private note from A pending write/);
+ await channels[0].emit('SIGNED_OUT',null);await wait();assert.ok(d.querySelector('#login-form'));assert.doesNotMatch(d.body.textContent,/Current B account|Previous A account/);dom.window.close();
+});
