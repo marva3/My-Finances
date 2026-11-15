@@ -1,13 +1,23 @@
+import ExcelJS from 'exceljs';
 import test from 'node:test';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {build} from 'esbuild';import {localDate} from '../src/finance.js';
 const wait=()=>new Promise(r=>setTimeout(r,60));
 test('history renders in pages, resets on search and exports all filtered records',async()=>{
  const out=await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',platform:'browser'}),dom=new JSDOM('<div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>',{url:'https://finances.test',runScripts:'outside-only'}),w=dom.window,d=w.document;
- w.Headers=Headers;w.Response=Response;w.Request=Request;w.Blob=Blob;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};w.HTMLAnchorElement.prototype.click=function(){};let exported;w.URL.createObjectURL=blob=>(exported=blob,'blob:fixture');w.URL.revokeObjectURL=()=>{};
+ w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.Headers=Headers;w.Response=Response;w.Request=Request;w.Blob=Blob;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};w.HTMLAnchorElement.prototype.click=function(){};let exported;w.URL.createObjectURL=blob=>(exported=blob,'blob:fixture');w.URL.revokeObjectURL=()=>{};
  const uid='84000000-0000-4000-8000-000000000001',aid='84000000-0000-4000-8000-000000000011',b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url'),token=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:uid,exp:4102444800,role:'authenticated'})+'.signature';
  w.localStorage.setItem('sb-gzddhjuixuklmhcahdcl-auth-token',JSON.stringify({access_token:token,refresh_token:'fixture-refresh',expires_at:4102444800,token_type:'bearer',user:{id:uid,email:'pages@example.invalid',app_metadata:{},user_metadata:{},aud:'authenticated',created_at:'2026-11-11T00:00:00Z'}}));
  const rows=Array.from({length:120},(_,i)=>({id:'operation-'+String(i+1).padStart(3,'0'),user_id:uid,account_id:aid,kind:'expense',amount_minor:100,category:'Еда',note:'History fixture '+String(i+1).padStart(3,'0'),occurred_on:localDate(),created_at:'2026-11-11T00:00:00Z'}));
  const json=x=>new Response(JSON.stringify(x),{status:200,headers:{'Content-Type':'application/json'}});w.fetch=async(input)=>{const u=new URL(typeof input==='string'?input:input.url);if(u.pathname==='/rest/v1/accounts')return json([{id:aid,user_id:uid,name:'History card',currency:'UZS',opening_minor:100000,last_four:'',created_at:'2026-11-11T00:00:00Z'}]);if(u.pathname==='/rest/v1/operations')return json(rows);if(u.pathname==='/rest/v1/monthly_budgets')return json([]);throw Error('Unexpected mocked request '+u.pathname);};
  w.eval(out.outputFiles[0].text);await wait();await wait();d.querySelector('[data-page=operations]').click();assert.equal(d.querySelectorAll('#operation-results .transaction').length,50);assert.ok(d.querySelector('#more-operations'));d.querySelector('#more-operations').click();assert.equal(d.querySelectorAll('#operation-results .transaction').length,100);d.querySelector('#more-operations').click();assert.equal(d.querySelectorAll('#operation-results .transaction').length,120);assert.equal(d.querySelector('#more-operations'),null);
  const search=d.querySelector('#search');search.value='History fixture 119';search.dispatchEvent(new w.Event('input'));assert.equal(d.querySelectorAll('#operation-results .transaction').length,1);assert.equal(d.querySelector('#more-operations'),null);search.value='';search.dispatchEvent(new w.Event('input'));assert.equal(d.querySelectorAll('#operation-results .transaction').length,50,'Clearing search resets visible page size');
- d.querySelector('#export-csv').click();await wait();assert.ok(exported);const content=await exported.text();assert.equal(content.split('\r\n').length,121,'Export includes all 120 filtered operations, not only 50 visible rows');assert.match(content,/History fixture 001/);assert.match(content,/History fixture 120/);dom.window.close();
+ d.querySelector('#export-csv').click();for (let attempt=0; !exported && attempt<20; attempt++) await wait();
+ assert.ok(exported);
+ const workbook=new ExcelJS.Workbook();
+ await workbook.xlsx.load(await exported.arrayBuffer());
+ const sheet=workbook.worksheets[0];
+ assert.equal(sheet.rowCount,122,'Full export includes header, 120 entries and one daily total');
+ assert.equal(sheet.getCell('G2').value,'History fixture 001');
+ assert.equal(sheet.getCell('G121').value,'History fixture 120');
+ assert.equal(sheet.getCell('E122').value,-120);
+ dom.window.close();
 });

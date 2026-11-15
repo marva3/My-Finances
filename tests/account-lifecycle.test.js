@@ -38,7 +38,7 @@ test('typed deletion confirmation prevents accidental cascade; deleting transfer
  form.elements.confirmation.value='wrong name';submit(form);await pause();assert.equal(d.querySelector('#modal').open,true);assert.ok(d.querySelector('#delete-account-form'));
  form.elements.confirmation.value='Основная карта';submit(form);await pause();
  assert.equal(d.querySelector('[data-account="a"]'),null);const b=d.querySelector('[data-account="b"]').closest('.account-card');assert.match(b.textContent.replace(/\s/g,''),/4650000UZS/,'Removing transfer must also remove its credit on other account');
- click('[data-page="operations"]');assert.doesNotMatch(d.querySelector('#operation-results').textContent,/Lifecycle transfer|Продукты|Такси|Зарплата/);click('[data-page="settings"]');click('#deletion-copies');await pause();assert.equal(d.querySelectorAll('[data-deletion-copy]').length,1,'One completed deletion creates one recovery snapshot; rejected confirmation creates none');assert.match(d.querySelector('#deletion-list').textContent,/Основная карта/);dom.window.close();
+ click('[data-page="operations"]');assert.doesNotMatch(d.querySelector('#operation-results').textContent,/Lifecycle transfer|Продукты|Такси|Зарплата/);click('[data-page="settings"]');assert.equal(d.querySelector('#deletion-copies'),null,'Backup controls are hidden in demo');dom.window.close();
 });
 test('duplicate opens a draft with today date and never writes until explicitly saved',async()=>{
  const {dom,d,click}=await setup();click('[data-page="operations"]');const before=d.querySelectorAll('.transaction').length;

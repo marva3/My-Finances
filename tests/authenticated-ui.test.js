@@ -25,6 +25,6 @@ test('authenticated mutation uses server-generated records and rejected writes s
  d.querySelector('[data-page="operations"]').click();d.querySelector('#add').click();let f=d.querySelector('#operation-form');f.elements.amount.value='25';f.elements.note.value='Persisted fixture';f.dispatchEvent(new w.Event('submit',{cancelable:true}));await pause();await pause();
  assert.match(d.querySelector('#operation-results').textContent,/Persisted fixture/,JSON.stringify({error:f.querySelector('.form-error')?.textContent,requests,rows}));assert.equal(d.querySelector('[data-edit]').dataset.edit,'10000000-0000-4000-8000-000000000101');
  reject=true;d.querySelector('#add').click();f=d.querySelector('#operation-form');f.elements.amount.value='20';f.elements.note.value='Rejected fixture';f.dispatchEvent(new w.Event('submit',{cancelable:true}));await pause();
- assert.match(f.querySelector('.form-error').textContent,/Fixture rejected write/);assert.doesNotMatch(d.querySelector('#operation-results').textContent,/Rejected fixture/);
+ assert.match(f.querySelector('.form-error').textContent,/Не удалось выполнить действие/);assert.doesNotMatch(d.querySelector('#operation-results').textContent,/Rejected fixture/);
  assert.equal(rows.length,1);assert.equal(requests.filter(r=>r.path==='/rest/v1/operations'&&r.method==='GET').length,1,'Saving must not refetch the complete history');assert.ok(requests.some(r=>r.method==='POST'));dom.window.close();
 });

@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 
-export const APP_URL = 'https://finances-zirabad.vercel.app';
+export const APP_URL = 'https://allmyfinances.vercel.app';
 export const WEBHOOK_URL = APP_URL + '/api/telegram';
 
 /** Requires explicit execution; importing this module never calls Telegram. */

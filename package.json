@@ -1,6 +1,6 @@
 {
   "name": "finances",
-  "version": "0.4.0",
+  "version": "4.1.0",
   "description": "A place where i can control all my finances",
   "main": "index.js",
   "scripts": {
@@ -22,6 +22,7 @@
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",
     "esbuild": "0.28.2",
+    "exceljs": "4.4.0",
     "lucide": "1.70.0"
   },
   "devDependencies": {

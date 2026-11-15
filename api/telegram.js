@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 
-export const APP_URL = 'https://finances-zirabad.vercel.app';
+export const APP_URL = 'https://allmyfinances.vercel.app';
 const MAX_BODY_BYTES = 64 * 1024;
 const SECRET_PATTERN = /^[A-Za-z0-9_-]{32,256}$/;
 const TOKEN_PATTERN = /^\d{5,}:[A-Za-z0-9_-]{20,200}$/;
@@ -46,9 +46,13 @@ async function readUpdate(req) {
   return body;
 }
 
-function replyFor(text) {
+function replyFor(text, english) {
   const command = /^\/(start|app|help)(?:\s|$)/.exec(text)?.[1];
   if (!command) return null;
+  if (english) {
+    if (command === 'help') return 'My Finances tracks your income and expenses in UZS and USD.\n\n/start — get started\n/app — open the app\n/help — show help\n\nUse the button below to open your account.';
+    return 'Open My Finances to view your accounts or record a transaction.';
+  }
   if (command === 'help') {
     return 'Finances — учёт доходов и расходов в сумах и долларах.\n\n/start — начало\n/app — открыть приложение\n/help — помощь\n\nНажми кнопку ниже и войди в свой аккаунт. Финансовые записи и пароли в этот чат отправлять не нужно.';
   }
@@ -99,7 +103,8 @@ export function createTelegramHandler({ env = process.env, fetchImpl = (...args)
       return send(res, 400, { error: 'Invalid message' });
     }
     if (typeof message.text !== 'string' || message.text.length > 4096) return send(res, 200, { ok: true });
-    const reply = replyFor(message.text);
+    const english = /^en(?:-|$)/i.test(message.from?.language_code || '');
+    const reply = replyFor(message.text, english);
     if (!reply) return send(res, 200, { ok: true });
     try {
       const result = await fetchImpl(`https://api.telegram.org/bot${botToken}/sendMessage`, {
@@ -109,7 +114,7 @@ export function createTelegramHandler({ env = process.env, fetchImpl = (...args)
           chat_id: chatId,
           text: reply,
           reply_markup: {
-            inline_keyboard: [[{ text: 'Открыть Finances', web_app: { url: APP_URL } }]],
+            inline_keyboard: [[{ text: english ? 'Open My Finances' : 'Открыть Finances', web_app: { url: APP_URL } }]],
           },
         }),
         signal: AbortSignal.timeout(8000),

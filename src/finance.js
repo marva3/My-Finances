@@ -1,6 +1,6 @@
 export const currencies=['UZS','USD'];
-export const expenseCategories=['Еда','Транспорт','Покупки','Жильё','Здоровье','Развлечения','Подписки','Другое'];
-export const incomeCategories=['Зарплата','Подработка','Подарки','Другое'];
+export const expenseCategories=['Еда','Транспорт','Покупки','Жильё','Здоровье','Развлечения','Подписки','Продукты','Кафе и рестораны','Такси и каршеринг','Топливо и парковка','Коммунальные услуги','Связь и интернет','Образование','Путешествия','Одежда и обувь','Дом и ремонт','Спорт','Питомцы','Дети и семья','Страхование','Налоги и сборы','Благотворительность','Другое'];
+export const incomeCategories=['Зарплата','Подработка','Подарки','Фриланс','Премии','Продажи','Арендный доход','Проценты','Дивиденды','Возвраты','Стипендия','Пенсия и пособия','Другое'];
 export function toMinor(value){
  const s=String(value).replace(/\s/g,'').replace(',','.');
  if(!/^-?\d+(\.\d{1,2})?$/.test(s)) throw Error('Введите сумму с точностью до двух знаков');
@@ -15,10 +15,35 @@ export function summary(accounts,operations,month,currency){
  const selected=operations.filter(o=>o.occurred_on.startsWith(month)&&accountCurrencies.get(o.account_id)===currency&&o.kind!=='transfer');
  return {income:selected.filter(o=>o.kind==='income').reduce((n,o)=>n+Number(o.amount_minor),0),expense:selected.filter(o=>o.kind==='expense').reduce((n,o)=>n+Number(o.amount_minor),0),categories:Object.fromEntries(selected.filter(o=>o.kind==='expense').reduce((m,o)=>(m.set(o.category,(m.get(o.category)||0)+Number(o.amount_minor)),m),new Map()))};
 }
-const moneyFormatter=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
-export function money(minor,currency='UZS'){return moneyFormatter.format(Number(minor)/100)+' '+currency;}
+const moneyFormatters = {ru: new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}), en: new Intl.NumberFormat('en-US',{maximumFractionDigits:2})};
+export function money(minor,currency='UZS',language='ru'){return (moneyFormatters[language]||moneyFormatters.ru).format(Number(minor)/100)+' '+currency;}
 export function localDate(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tashkent'}).format(new Date());}
 export function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(';')).join('\r\n');}
 export function previousMonth(month){const [y,m]=month.split('-').map(Number);return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`;}
 export function expenseTrend(current,previous){return {delta:current-previous,percent:previous>0?(current-previous)/previous*100:null};}
 export function budgetStatus(expense,limit){return {remaining:limit>0?limit-expense:null,percent:limit>0?expense/limit*100:null,over:limit>0&&expense>limit};}
+
+export function monthlyActivity(accounts, operations, month, currency) {
+  const [year, monthNumber] = month.split('-').map(Number);
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  const accountIds = new Set(accounts.filter(account => account.currency === currency).map(account => account.id));
+  const series = () => ({days: Array(daysInMonth).fill(0), categories: new Map(), total: 0});
+  const activity = {expense: series(), income: series()};
+
+  for (const operation of operations) {
+    if ((operation.kind !== 'expense' && operation.kind !== 'income') ||
+        !accountIds.has(operation.account_id) || !operation.occurred_on.startsWith(month + '-')) continue;
+    const day = Number(operation.occurred_on.slice(8));
+    if (day < 1 || day > daysInMonth || !Number.isInteger(day)) continue;
+    const amount = Number(operation.amount_minor);
+    const entry = activity[operation.kind];
+    entry.days[day - 1] += amount;
+    entry.total += amount;
+    entry.categories.set(operation.category, (entry.categories.get(operation.category) || 0) + amount);
+  }
+
+  for (const entry of Object.values(activity)) {
+    entry.categories = [...entry.categories].sort((a, b) => b[1] - a[1]);
+  }
+  return activity;
+}
