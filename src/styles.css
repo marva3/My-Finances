@@ -150,3 +150,37 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
   max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 24px);
   overscroll-behavior: contain;
 }
+
+.category-picker {
+  min-inline-size: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.category-picker legend { padding-inline: 6px; font-weight: 650; }
+.category-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.category-controls > label { min-width: 0; }
+.category-picker select, .category-picker input { width: 100%; }
+.period-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.period-filters button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.profile-line { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.profile-line .avatar { flex: 0 0 auto; }
+
+@media (max-width: 550px) {
+  .main header { display: grid; gap: 12px; }
+  .header-actions { display: flex; flex-wrap: wrap; width: 100%; }
+  .header-actions > .month-picker { max-width: none; flex: 1 1 160px; }
+  .header-actions > .language-toggle { max-width: 125px; }
+  .header-actions > #add { margin-inline-start: auto; }
+  .main .panel { min-width: 0; }
+  .nav-item, .period-filters button, .header-actions > button { min-height: 44px; }
+  .period-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .period-filters button { flex: 0 0 auto; white-space: nowrap; }
+  dialog { width: calc(100% - 20px); max-height: calc(100dvh - 24px); }
+  dialog form input, dialog form select, .auth-form input { font-size: 16px; }
+  dialog .modal-actions > button { min-height: 44px; }
+}
+
+@media (max-width: 370px) {
+  .category-controls { grid-template-columns: 1fr; gap: 2px; }
+}

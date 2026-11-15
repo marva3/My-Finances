@@ -21,7 +21,8 @@ test('the demo shows localized income charts and filters by the saved category',
       assert.ok(element,selector);
       element.click();
     };
-    click('#language-toggle');
+    doc.querySelector('#language-toggle').value = 'en';
+    doc.querySelector('#language-toggle').dispatchEvent(new window.Event('change'));
     assert.equal(doc.documentElement.lang,'en');
     assert.equal(window.localStorage.getItem('finances-language'),'en');
     click('#try-demo');
@@ -43,3 +44,4 @@ test('the demo shows localized income charts and filters by the saved category',
     assert.ok([...form.elements.category.options].some(option=>option.value==='Фриланс'&&option.textContent==='Freelance'));
   } finally { dom.window.close(); }
 });
+

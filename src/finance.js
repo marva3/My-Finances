@@ -1,3 +1,4 @@
+import {languages} from './locales.js';
 export const currencies=['UZS','USD'];
 export const expenseCategories=['Еда','Транспорт','Покупки','Жильё','Здоровье','Развлечения','Подписки','Продукты','Кафе и рестораны','Такси и каршеринг','Топливо и парковка','Коммунальные услуги','Связь и интернет','Образование','Путешествия','Одежда и обувь','Дом и ремонт','Спорт','Питомцы','Дети и семья','Страхование','Налоги и сборы','Благотворительность','Другое'];
 export const incomeCategories=['Зарплата','Подработка','Подарки','Фриланс','Премии','Продажи','Арендный доход','Проценты','Дивиденды','Возвраты','Стипендия','Пенсия и пособия','Другое'];
@@ -15,7 +16,7 @@ export function summary(accounts,operations,month,currency){
  const selected=operations.filter(o=>o.occurred_on.startsWith(month)&&accountCurrencies.get(o.account_id)===currency&&o.kind!=='transfer');
  return {income:selected.filter(o=>o.kind==='income').reduce((n,o)=>n+Number(o.amount_minor),0),expense:selected.filter(o=>o.kind==='expense').reduce((n,o)=>n+Number(o.amount_minor),0),categories:Object.fromEntries(selected.filter(o=>o.kind==='expense').reduce((m,o)=>(m.set(o.category,(m.get(o.category)||0)+Number(o.amount_minor)),m),new Map()))};
 }
-const moneyFormatters = {ru: new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}), en: new Intl.NumberFormat('en-US',{maximumFractionDigits:2})};
+const moneyFormatters = Object.fromEntries(Object.entries(languages).map(([language, info]) => [language, new Intl.NumberFormat(info.locale, {maximumFractionDigits:2})]));
 export function money(minor,currency='UZS',language='ru'){return (moneyFormatters[language]||moneyFormatters.ru).format(Number(minor)/100)+' '+currency;}
 export function localDate(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tashkent'}).format(new Date());}
 export function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(';')).join('\r\n');}

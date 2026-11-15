@@ -1,6 +1,22 @@
+import {languages, extraTranslations} from './locales.js';
+export {languages};
 import {expenseCategories, incomeCategories} from './finance.js';
 
 const english = {
+  "Язык": "Language",
+  "Группа": "Group",
+  "Поиск категории": "Find a category",
+  "Категории не найдены": "No categories found",
+  "Свои категории": "Custom categories",
+  "Напитки": "Drinks",
+  "Дом и счета": "Home and bills",
+  "Покупки и семья": "Shopping and family",
+  "Здоровье и досуг": "Health and leisure",
+  "Работа": "Work",
+  "Доход от активов": "Income from assets",
+  "Сегодня": "Today",
+  "Последние 7 дней": "Last 7 days",
+  "Текущий месяц": "This month",
   "Выбери имя пользователя": "Choose a username",
   "Проверить получателя": "Check recipient",
   "Получатель найден": "Recipient found",
@@ -382,19 +398,20 @@ const russian = {
 };
 
 let language = 'ru';
-try { if (localStorage.getItem('finances-language') === 'en') language = 'en'; } catch {}
+try { const saved = localStorage.getItem('finances-language'); if (Object.hasOwn(languages,saved)) language = saved; } catch {}
 
 export function t(message) {
-  const dictionary = language === 'en' ? english : russian;
-  return Object.hasOwn(dictionary,message) ? dictionary[message] : message;
+  const dictionary = language === 'ru' ? russian : language === 'en' ? english : extraTranslations[language];
+  if (Object.hasOwn(dictionary,message)) return dictionary[message];
+  return language !== 'ru' && Object.hasOwn(english,message) ? english[message] : message;
 }
 export const isKnownMessage = message => Object.hasOwn(english,message) || Object.values(english).includes(message) || Object.values(russian).includes(message);
 export const currentLanguage = () => language;
-export const locale = () => language === 'en' ? 'en-US' : 'ru-RU';
-const builtInCategories = new Set([...expenseCategories, ...incomeCategories, 'Перевод']);
+export const locale = () => languages[language].locale;
+const builtInCategories = new Set([...expenseCategories, ...incomeCategories, 'Перевод', 'Напитки']);
 export const categoryLabel = category => builtInCategories.has(category) ? t(category) : category;
 export function setLanguage(value) {
-  language = value === 'en' ? 'en' : 'ru';
+  language = Object.hasOwn(languages,value) ? value : 'ru';
   try { localStorage.setItem('finances-language',language); } catch {}
   applyLanguage();
 }
