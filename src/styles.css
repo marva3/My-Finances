@@ -184,6 +184,64 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 .staff-stats dd { margin: 4px 0 0; font-size: 1.5rem; font-weight: 650; }
 .staff-code { display: block; margin-block: 10px; overflow-wrap: anywhere; user-select: all; }
 
+.dashboard {
+  grid-template-areas: 'balance wallet' 'flow wallet' 'cash-flow cash-flow'
+    'budget comparison' 'spending categories' 'income income-categories' 'recent recent';
+}
+.cash-flow-panel { grid-area: cash-flow; min-width: 0; }
+.spending-panel, .income-panel { min-width: 0; }
+.cash-flow-figures {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 10px;
+  margin-block: 14px;
+}
+.cash-flow-figures > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.cash-flow-figures dt { color: var(--muted); font-size: .86rem; }
+.cash-flow-figures dd { margin: 4px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.cash-positive { color: var(--green); }
+.cash-negative { color: var(--red); }
+.chart-hint { margin-block: 10px; }
+.cash-flow-modes { display: inline-flex; flex-wrap: wrap; }
+.cash-flow-modes button { min-height: 44px; white-space: normal; }
+.chart:has(.chart-day) { overflow-x: auto; overscroll-behavior-inline: contain; }
+.chart .chart-day {
+  flex: 1 0 24px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+}
+.chart .chart-day:hover { background: color-mix(in srgb,var(--accent) 10%,transparent); }
+.chart .chart-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.net-column { height: 125px; position: relative; width: 100%; }
+.net-column::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--muted); opacity: .6; }
+.net-column i { position: absolute; left: 18%; width: 64%; height: var(--bar-height); background: currentColor; }
+.net-column .cash-positive { bottom: 50%; border-radius: 4px 4px 0 0; }
+.net-column .cash-negative { top: 50%; border-radius: 0 0 4px 4px; }
+.net-column .net-zero { top: 50%; height: 2px; color: var(--muted); }
+.chart-day-records h3 { margin-block: 18px 6px; }
+
+@media (max-width: 800px) {
+  .dashboard {
+    grid-template-areas: 'balance balance' 'flow flow' 'cash-flow cash-flow' 'budget comparison'
+      'wallet wallet' 'spending spending' 'categories categories' 'income income'
+      'income-categories income-categories' 'recent recent';
+  }
+}
+
+@media (max-width: 550px) {
+  .dashboard {
+    grid-template-areas: 'balance' 'flow' 'cash-flow' 'budget' 'comparison' 'wallet'
+      'spending' 'categories' 'income' 'income-categories' 'recent';
+  }
+  .chart .chart-day { flex-basis: 30px; }
+  .cash-flow-figures { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cash-flow-figures > div:last-child { grid-column: 1/-1; }
+}
+
 @media (max-width: 550px) {
   .main header { display: grid; gap: 12px; }
   .header-actions { display: flex; flex-wrap: wrap; width: 100%; }

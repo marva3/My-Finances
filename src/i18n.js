@@ -3,6 +3,13 @@ export {languages};
 import {expenseCategories, incomeCategories} from './finance.js';
 
 const english = {
+  "Разница за день": "Daily net",
+  "Итог с начала месяца": "Month-to-date net",
+  "Денежный поток": "Cash flow",
+  "Доходы минус расходы": "Income minus expenses",
+  "Выбери день, чтобы посмотреть суммы и операции.": "Select a day to see totals and transactions.",
+  "Операции за день": "Daily transactions",
+  "За этот день нет доходов и расходов.": "No income or expenses on this day.",
   "Профиль и настройки": "Profile and settings",
   "Управление": "Administration",
   "Панель команды": "Staff dashboard",

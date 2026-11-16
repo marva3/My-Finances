@@ -32,6 +32,22 @@ test('the demo shows localized income charts and filters by the saved category',
     click('[data-currency="USD"]');
     assert.match(doc.querySelector('.income-panel').textContent,/No income this month/);
     assert.match(doc.querySelector('.spending-panel tbody').textContent,/12 USD/);
+    const day = doc.querySelector('.spending-panel tbody th').textContent;
+    click(`.spending-panel [data-chart-day="${day}"]`);
+    const modal = doc.querySelector('dialog');
+    assert.equal(modal.open,true);
+    assert.deepEqual([...modal.querySelectorAll('.cash-flow-figures dd')].map(el=>el.textContent),[
+      '0 USD','12 USD','-12 USD',
+    ]);
+    assert.equal(modal.querySelectorAll('.chart-day-records .transaction').length,1);
+    click('#close-modal');
+    click('[data-cash-flow-mode="cumulative"]');
+    assert.equal(doc.querySelector('.net-chart').getAttribute('aria-label'),'Month-to-date net');
+    assert.match(doc.querySelector('.net-chart .chart-day:last-child').getAttribute('aria-label'),/-12 USD/);
+    const firstDay = doc.querySelector('.net-chart .chart-day');
+    firstDay.focus();
+    firstDay.dispatchEvent(new window.KeyboardEvent('keydown',{key:'End',bubbles:true}));
+    assert.equal(doc.activeElement,doc.querySelector('.net-chart .chart-day:last-child'));
     click('[data-page="operations"]');
     const filter = doc.querySelector('#category-filter');
     filter.value = 'Еда';

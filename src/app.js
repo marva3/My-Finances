@@ -64,7 +64,7 @@ async function signInWithGoogle(event) {
     toast(t("Не удалось войти через Google. Попробуй ещё раз."), true);
   }
 }
-function login(){renderedView=undefined;clearToast();Object.assign(state,{page:'home',search:'',accountFilter:'',kindFilter:'',categoryFilter:'',showArchived:false,operationLimit:50});app.innerHTML=`<main class="auth"><section class="auth-story"><a class="brand" href="/">${brandMark} My Finances<span class="beta">${t("ЛИЧНЫЕ ФИНАНСЫ")}</span></a><div><span class="eyebrow">${t("ПРОСТО. ПОНЯТНО. ПОД КОНТРОЛЕМ.")}</span><h1>${t("Твои деньги.")}<br>${t("Твоя")} <em>${t("ясность.")}</em></h1><p>${t("Доходы, расходы и все твои счета —")}<br>${t("в одном спокойном пространстве.")}</p><div class="auth-card"><span>${t("Валюты")}</span><div>${icon('accounts',36)} UZS <small>${t("и")}</small> USD</div><p>${t("Две валюты. Никакой путаницы.")}</p><div class="auth-bars">${[35,60,45,80,55,95,75,100,65,85,50,70].map(h=>`<i style="height:${h}%"></i>`).join('')}</div></div></div><small>${icon('shield',16)} ${t("Твои данные доступны только в твоём аккаунте.")}</small></section><section class="auth-panel"><div class="auth-form"><span class="eyebrow">${t("ДОБРО ПОЖАЛОВАТЬ")}</span><h2>${t("С возвращением")}</h2><p>${t("Войди, чтобы продолжить учёт финансов.")}</p><form id="login-form"><label>${t("Электронная почта")}<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label><label>${t("Пароль")}<input name="password" type="password" autocomplete="current-password" minlength="1" maxlength="128" placeholder="${t("Твой пароль")}" required></label><button class="primary wide" type="submit">${t("Войти")} ${icon('arrow')}</button><div class="form-error" role="alert"></div></form><button class="secondary wide" id="login-google" type="button">${t("Войти через Google")}</button><button class="text-btn" id="show-signup">${t("Создать аккаунт")}</button><button class="text-btn" id="show-verification">${t("Подтвердить почту")}</button><div class="divider"><span>${t("сначала познакомимся?")}</span></div><button class="secondary wide" id="try-demo">${icon('eye')} ${t("Посмотреть демоверсию")}</button><p class="fine">${t("В демоверсии только примеры.")}<br>${t("Они не попадут в твои реальные финансы.")}</p></div><button class="secondary theme-toggle" id="theme-toggle" type="button">${t("Сменить тему")}</button>${languageButton()}<small class="version">My Finances · v4.3.0</small></section></main>`;
+function login(){renderedView=undefined;clearToast();Object.assign(state,{page:'home',search:'',accountFilter:'',kindFilter:'',categoryFilter:'',showArchived:false,operationLimit:50});app.innerHTML=`<main class="auth"><section class="auth-story"><a class="brand" href="/">${brandMark} My Finances<span class="beta">${t("ЛИЧНЫЕ ФИНАНСЫ")}</span></a><div><span class="eyebrow">${t("ПРОСТО. ПОНЯТНО. ПОД КОНТРОЛЕМ.")}</span><h1>${t("Твои деньги.")}<br>${t("Твоя")} <em>${t("ясность.")}</em></h1><p>${t("Доходы, расходы и все твои счета —")}<br>${t("в одном спокойном пространстве.")}</p><div class="auth-card"><span>${t("Валюты")}</span><div>${icon('accounts',36)} UZS <small>${t("и")}</small> USD</div><p>${t("Две валюты. Никакой путаницы.")}</p><div class="auth-bars">${[35,60,45,80,55,95,75,100,65,85,50,70].map(h=>`<i style="height:${h}%"></i>`).join('')}</div></div></div><small>${icon('shield',16)} ${t("Твои данные доступны только в твоём аккаунте.")}</small></section><section class="auth-panel"><div class="auth-form"><span class="eyebrow">${t("ДОБРО ПОЖАЛОВАТЬ")}</span><h2>${t("С возвращением")}</h2><p>${t("Войди, чтобы продолжить учёт финансов.")}</p><form id="login-form"><label>${t("Электронная почта")}<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label><label>${t("Пароль")}<input name="password" type="password" autocomplete="current-password" minlength="1" maxlength="128" placeholder="${t("Твой пароль")}" required></label><button class="primary wide" type="submit">${t("Войти")} ${icon('arrow')}</button><div class="form-error" role="alert"></div></form><button class="secondary wide" id="login-google" type="button">${t("Войти через Google")}</button><button class="text-btn" id="show-signup">${t("Создать аккаунт")}</button><button class="text-btn" id="show-verification">${t("Подтвердить почту")}</button><div class="divider"><span>${t("сначала познакомимся?")}</span></div><button class="secondary wide" id="try-demo">${icon('eye')} ${t("Посмотреть демоверсию")}</button><p class="fine">${t("В демоверсии только примеры.")}<br>${t("Они не попадут в твои реальные финансы.")}</p></div><button class="secondary theme-toggle" id="theme-toggle" type="button">${t("Сменить тему")}</button>${languageButton()}<small class="version">My Finances · v4.3.1</small></section></main>`;
 bindTheme();bindLanguage();document.querySelector('#try-demo').onclick=demo;
 document.querySelector('#login-google').onclick=signInWithGoogle;
 document.querySelector('#show-signup').onclick=signupModal;document.querySelector('#show-verification').onclick=()=>verificationModal('');
@@ -104,14 +104,101 @@ function activeAccounts(){return state.accounts.filter(a=>!a.archived);}
 function accountName(account){return state.demo&&['a','b','c'].includes(account?.id)?t(account.name):account?.name;}
 function accountBy(id){return state.accounts.find(a=>a.id===id);}
 function monthLabel(){return new Date(state.month+'-15T12:00:00').toLocaleDateString(locale(),{month:'long',year:'numeric'}).replace(' '+t("г."),'');}
-function nav(){return `<aside class="sidebar"><a href="#" class="brand" data-page="home">${brandMark} <span>My Finances</span></a><span class="nav-label">${t("Личное пространство")}</span><nav>${[['home',t("Обзор")],['operations',t("Операции")],['accounts',t("Счета")]].map(([p,t])=>`<button data-page="${p}" class="nav-item ${state.page===p?'active':''}">${icon(p)}<span>${t}</span>${state.page===p?'<i></i>':''}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="privacy">${icon('shield')}<span>${t("Только твои финансы")}<small>${t("Всё под твоим контролем")}</small></span></div><span class="version">v4.3.0</span></div></aside>`;}
+function nav(){return `<aside class="sidebar"><a href="#" class="brand" data-page="home">${brandMark} <span>My Finances</span></a><span class="nav-label">${t("Личное пространство")}</span><nav>${[['home',t("Обзор")],['operations',t("Операции")],['accounts',t("Счета")]].map(([p,t])=>`<button data-page="${p}" class="nav-item ${state.page===p?'active':''}">${icon(p)}<span>${t}</span>${state.page===p?'<i></i>':''}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="privacy">${icon('shield')}<span>${t("Только твои финансы")}<small>${t("Всё под твоим контролем")}</small></span></div><span class="version">v4.3.1</span></div></aside>`;}
 function render(){if(!state.user&&!state.demo)return login();const previous=renderedView;renderedView={page:state.page,month:state.month,currency:state.currency};const entering=previous?.page!==state.page;const refreshing=!!previous&&!entering&&state.page==='home'&&(previous.month!==state.month||previous.currency!==state.currency);if(previous&&entering)clearToast();if(state.page==='staff'&&!canReadBackups(state))state.page='settings';const titles={staff:[t('Управление'),t('Панель команды')],home:[t("Обзор"),t("Деньги под контролем")],operations:[t("История"),t("Все операции")],accounts:[t("Кошелёк"),t("Твои счета")],settings:[t("Личное пространство"),t("Настройки")]};app.innerHTML=`${nav()}<main class="main">${state.demo?`<div class="demo-banner">${icon('eye',16)} ${t("Демоверсия · изменения не сохраняются в базе")} <button id="exit-demo">${t("Войти в свой аккаунт")} ${icon('arrow',16)}</button></div>`:''}<header><div><span class="eyebrow">${titles[state.page][0]}</span><h1>${titles[state.page][1]}</h1></div><div class="header-actions">${["home","operations"].includes(state.page)?sharingButton(state):""}<button type="button" class="profile-trigger" data-page="settings" aria-current="${state.page==='settings'?'page':'false'}" aria-label="${t("Профиль и настройки")}"><span class="avatar">${profileInitials()}</span></button>${['home','operations'].includes(state.page)?`<div class="month-picker"><button id="prev-month" aria-label="${t("Предыдущий месяц")}">${icon('left',16)}</button><input type="month" id="month" value="${state.month}" aria-label="${t("Месяц")}"><button id="next-month" aria-label="${t("Следующий месяц")}">${icon('right',16)}</button></div>`:''}<button class="primary" id="add">${icon('plus')} <span>${state.page==='accounts'?t("Добавить счёт"):t("Добавить")}</span></button></div></header><div class="page-content${entering?' page-enter':refreshing?' data-enter':''}">${state.page==='home'?home():state.page==='operations'?operationsPage():state.page==='accounts'?accountsPage():state.page==='staff'?staffPanel(state):settingsPage()}</div><footer><span>${icon('shield',13)} ${state.demo?t("Демонстрационные данные"):t("Личные данные · защищённый доступ")}</span><span>Finances <span class="muted">/</span> ${t("меньше шума, больше ясности")}</span></footer></main>`;bind();}
 function home(){if(!state.accounts.length){const empty=summary([],[],state.month,state.currency);return welcome()+`<div class="onboarding-finance">${budgetPanel(empty)}${comparisonPanel(empty)}</div>`;}const s=summary(state.accounts,state.operations,state.month,state.currency);const total=c=>activeAccounts().filter(a=>a.currency===c).reduce((n,a)=>n+balance(a,state.operations),0);const secondary=state.currency==='UZS'?'USD':'UZS';return `<div class="dashboard"><section class="balance-card"><div class="section-top"><span class="muted">${t("Баланс по активным счетам")}</span><div class="segmented">${['UZS','USD'].map(c=>`<button data-currency="${c}" class="${state.currency===c?'selected':''}" aria-pressed="${state.currency===c}">${c}</button>`).join('')}</div></div><div class="big-number">${money(total(state.currency),state.currency).replace(' '+state.currency,` <small>${state.currency}</small>`)}</div><div class="balance-foot"><span class="status-dot"></span> ${t("Текущий остаток")} <span class="other-balance">${secondary}: <b>${money(total(secondary),secondary).replace(' '+secondary,'')}</b></span></div><svg class="balance-wave" viewBox="0 0 400 150" aria-hidden="true"><path d="M0 150 C140 150 165 100 230 125 S340 15 400 35 L400 150Z" fill="#89f0ee" fill-opacity=".08"/><path d="M0 150 C140 150 165 100 230 125 S340 15 400 35" fill="none" stroke="#89f0ee" stroke-opacity=".2"/></svg></section><section class="panel wallet-panel"><div class="section-top"><h2>${t("Мои счета")} <span class="count">${activeAccounts().length}</span></h2><button class="icon-btn" id="quick-account" aria-label="${t("Добавить счёт")}">${icon('plus',18)}</button></div>${activeAccounts().length?activeAccounts().slice(0,3).map((a,i)=>`<button class="mini-account" data-account="${a.id}"><span class="account-icon color-${i%3}">${icon('accounts')}</span><span>${esc(accountName(a))}<small>${a.last_four?'•••• '+esc(a.last_four):a.currency}</small></span><b>${money(balance(a,state.operations),a.currency)}</b></button>`).join(''):`<div class="empty compact">${icon('accounts',30)}<p>${t("Активных счетов нет. Создай новый или открой архив")}</p><button class="text-btn" id="first-account">${t("Создать счёт")} ${icon('arrow',16)}</button></div>`}<button class="text-btn all-accounts" data-page="accounts">${t("Все счета")} ${icon('arrow',16)}</button></section><section class="flow-strip"><div><span class="flow-icon income">${icon('down')}</span><span><small>${t("Доходы за месяц")} · ${state.currency}</small><b>${money(s.income,state.currency)}</b></span></div><div><span class="flow-icon expense">${icon('up')}</span><span><small>${t("Расходы за месяц")} · ${state.currency}</small><b>${money(s.expense,state.currency)}</b></span></div><div class="difference"><small>${t("Разница")}</small><b>${s.income-s.expense>0?'+':''}${money(s.income-s.expense,state.currency)}</b></div></section>${budgetPanel(s)}${comparisonPanel(s)}${activityPanels()}<section class="panel recent-panel"><div class="section-top"><h2>${t("Последние операции")}</h2><button class="text-btn" data-page="operations">${t("Все операции")} ${icon('arrow',16)}</button></div>${operationList(filteredOperations().slice(0,5))}</section></div>`;}
 function welcome(){return `<section class="welcome-panel"><div><div class="welcome-symbol">${icon('accounts',29)}</div><span class="eyebrow" style="margin-top:24px">${t("НАЧНЁМ С ПРОСТОГО")}</span><h2>${t("У каждого счёта —")}<br>${t("своё место.")}</h2><p>${t("Добавь карту или наличные и укажи, сколько денег на них сейчас. Это станет началом твоей истории.")}</p><button class="primary" id="first-account">${icon('plus',18)} ${t("Добавить первый счёт")}</button></div><div class="welcome-steps"><div class="welcome-step"><span>01</span><div><b>${t("Собери свои счета")}</b><small>${t("Карты, наличные и накопления. Сумы и доллары отдельно.")}</small></div></div><div class="welcome-step"><span>02</span><div><b>${t("Запиши первую операцию")}</b><small>${t("Доход, расход или перевод между своими счетами.")}</small></div></div><div class="welcome-step"><span>03</span><div><b>${t("Посмотри на общую картину")}</b><small>${t("Остатки и расходы по категориям появятся здесь.")}</small></div></div></div></section>`;}
 function categoryIcon(c){return c==='Еда'?'food':c==='Транспорт'?'car':c==='Покупки'?'bag':c==='Перевод'?'transfer':'other';}
+function cashFlowFigures(income, expense) {
+  const net = income - expense;
+  return `<dl class="cash-flow-figures">
+    <div><dt>${t('Доходы')}</dt><dd class="cash-positive">${money(income,state.currency)}</dd></div>
+    <div><dt>${t('Расходы')}</dt><dd class="cash-negative">${money(expense,state.currency)}</dd></div>
+    <div><dt>${t('Доходы минус расходы')}</dt><dd>${net>0?'+':''}${money(net,state.currency)}</dd></div>
+  </dl>`;
+}
+
+function chartDay(day, count, label, graphic) {
+  return `<button type="button" class="day-bar chart-day" data-chart-day="${day}" tabindex="${day===1?0:-1}"
+    aria-label="${esc(label)}" title="${esc(label)}">${graphic}
+    <span aria-hidden="true">${day===1 || day%5===0 || day===count?day:''}</span></button>`;
+}
+
+function cashFlowPanel(activity) {
+  const {income, expense} = activity;
+  const net = income.days.map((value,index)=>value-expense.days[index]);
+  const cumulative = state.cashFlowMode === 'cumulative';
+  let running = 0;
+  const values = cumulative ? net.map(amount=>(running+=amount)) : net;
+  const chartLabel = t(cumulative?'Итог с начала месяца':'Разница за день');
+  const scale = Math.max(1,...values.map(Math.abs));
+  const bars = values.map((amount,index)=>chartDay(index+1,values.length,
+    `${index+1} · ${chartLabel}: ${money(amount,state.currency)}`,
+    `<div class="net-column" aria-hidden="true"><i class="${amount>0?'cash-positive':amount<0?'cash-negative':'net-zero'}"
+      style="--bar-height:${Math.abs(amount)/scale*50}%"></i></div>`)).join('');
+  return `<section class="panel cash-flow-panel">
+    <div class="section-top"><h2>${t('Денежный поток')}</h2><span class="muted small">${esc(monthLabel())} · ${state.currency}</span></div>
+    ${cashFlowFigures(income.total,expense.total)}
+    <div class="segmented cash-flow-modes">
+      <button type="button" data-cash-flow-mode="daily" aria-pressed="${!cumulative}" class="${!cumulative?'selected':''}">${t('Разница за день')}</button>
+      <button type="button" data-cash-flow-mode="cumulative" aria-pressed="${cumulative}" class="${cumulative?'selected':''}">${t('Итог с начала месяца')}</button>
+    </div>
+    <p class="fine chart-hint">${t('Выбери день, чтобы посмотреть суммы и операции.')}</p>
+    <div class="chart net-chart" role="group" aria-label="${chartLabel}">${bars}</div>
+  </section>`;
+}
+
+function showChartDay(day) {
+  const date = state.month+'-'+String(day).padStart(2,'0');
+  const activity = monthlyActivity(state.accounts,state.operations,state.month,state.currency);
+  if (!Number.isInteger(day) || day<1 || day>activity.income.days.length) return;
+  const accountIds = new Set(state.accounts.filter(account=>account.currency===state.currency).map(account=>account.id));
+  const operations = state.operations.filter(operation=>operation.occurred_on===date &&
+    accountIds.has(operation.account_id) && ['income','expense'].includes(operation.kind));
+  const cumulative = activity.income.days.slice(0,day)
+    .reduce((net,income,index)=>net+income-activity.expense.days[index],0);
+  const title = new Intl.DateTimeFormat(locale(),{dateStyle:'long',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));
+  openModal(esc(title)+' · '+state.currency,`
+    ${cashFlowFigures(activity.income.days[day-1],activity.expense.days[day-1])}
+    <p class="muted">${t('Итог с начала месяца')} · <strong>${money(cumulative,state.currency)}</strong></p>
+    <section class="chart-day-records"><h3>${t('Операции за день')}</h3>
+      ${operations.length?operationList(operations):`<p class="muted">${t('За этот день нет доходов и расходов.')}</p>`}
+    </section>`);
+}
+
+function bindChartDays() {
+  for (const button of document.querySelectorAll('[data-cash-flow-mode]')) {
+    button.onclick = () => {
+      state.cashFlowMode = button.dataset.cashFlowMode;
+      render();
+      document.querySelector(`[data-cash-flow-mode="${state.cashFlowMode}"]`)?.focus();
+    };
+  }
+  for (const chart of document.querySelectorAll('.chart:has([data-chart-day])')) {
+    const days = [...chart.querySelectorAll('[data-chart-day]')];
+    const select = target => days.forEach(day=>{day.tabIndex=day===target?0:-1;});
+    chart.addEventListener('click',event=>{
+      const target = event.target.closest('[data-chart-day]');
+      if (!target) return;
+      select(target);
+      showChartDay(Number(target.dataset.chartDay));
+    });
+    chart.addEventListener('keydown',event=>{
+      const index = days.indexOf(event.target);
+      if (index<0) return;
+      const next = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:days.length-1}[event.key];
+      if (next===undefined) return;
+      event.preventDefault();
+      const target = days[Math.max(0,Math.min(days.length-1,next))];
+      select(target);
+      target.focus();
+    });
+  }
+}
+
 function activityPanels() {
   const activity = monthlyActivity(state.accounts, state.operations, state.month, state.currency);
-  return ['expense', 'income'].map(kind => {
+  return cashFlowPanel(activity)+['expense', 'income'].map(kind => {
     const income = kind === 'income';
     const {days, categories, total} = activity[kind];
     const title = income ? t('Доходы по дням') : t('Расходы по дням');
@@ -120,10 +207,10 @@ function activityPanels() {
     const max = Math.max(...days);
     const bars = days.map((amount, index) => {
       const day = index + 1;
-      const label = `${day}: ${money(amount,state.currency)}`;
-      return `<div class="day-bar" title="${esc(label)}"><div class="bar-space">
+      const label = `${day} · ${title}: ${money(amount,state.currency)}`;
+      return chartDay(day,days.length,label,`<div class="bar-space" aria-hidden="true">
         <i style="height:${amount ? Math.max(2, amount/max*100) : 2}%" class="${amount?'':'zero'}"></i>
-      </div><span>${day===1 || day%5===0 || day===days.length ? day : ''}</span></div>`;
+      </div>`);
     }).join('');
     const rows = days.map((amount,index)=>amount ? `<tr><th scope="row">${index+1}</th><td>${money(amount,state.currency)}</td></tr>` : '').join('');
     const groups = categories.map(([category,amount])=>`<div class="category">
@@ -133,12 +220,10 @@ function activityPanels() {
     </div>`).join('');
     return `<section class="panel ${income?'income-panel':'spending-panel'}">
       <div class="section-top"><h2>${title}</h2><span class="muted small">${esc(monthLabel())} · ${state.currency}</span></div>
-      <div class="chart ${income?'income-chart':''} ${total?'':'chart-empty'}" aria-hidden="true">${bars}
-        ${total?'':`<span class="chart-empty-label">${empty}</span>`}
-      </div>
+      ${total?`<div class="chart ${income?'income-chart':''}" role="group" aria-label="${title}">${bars}</div>`:`<p class="muted">${empty}</p>`}
       ${total?`<details class="chart-details"><summary>${t('Список по дням')}</summary>
         <table aria-label="${title}"><thead><tr><th scope="col">${t('День')}</th><th scope="col">${t('Сумма')}</th></tr></thead><tbody>${rows}</tbody></table>
-      </details>`:`<span class="sr-only">${empty}</span>`}
+      </details>`:''}
     </section><section class="panel ${income?'income-categories-panel':'categories-panel'}">
       <div class="section-top"><h2>${breakdown}</h2><span class="muted small">${state.currency}</span></div>
       ${groups||`<p class="muted">${empty}</p>`}
@@ -161,7 +246,7 @@ function filteredOperations(){
 function operationList(ops,actions=false){if(!ops.length&&(state.search||state.accountFilter||state.kindFilter||state.categoryFilter))return `<div class="empty">${icon('search',30)}<p>${t("Пока нет операций по этим условиям")}</p><small>${t("Измени запрос или выбери другой счёт")}</small></div>`;if(!ops.length)return `<div class="empty">${icon('operations',32)}<p>${t("Пока нет операций")}</p><small>${t("Добавь доход, расход или перевод между счетами")}</small><button class="secondary" id="empty-add">${icon('plus',16)} ${t("Добавить операцию")}</button></div>`;return `<div class="transaction-list">${ops.map(o=>{const a=accountBy(o.account_id);return `<div class="transaction"><span class="transaction-icon ${o.kind}">${icon(o.kind==='income'?'down':o.kind==='transfer'?'transfer':categoryIcon(o.category))}</span><div class="transaction-info"><b>${esc((state.demo&&['2','3','4'].includes(o.id)?t(o.note):o.note)||categoryLabel(o.category))}</b><small>${esc(accountName(a)||t("Счёт"))} ${o.kind==='transfer'?'→ '+esc(accountBy(o.to_account_id)?.name):'· '+esc(categoryLabel(o.category))} · ${new Date(o.occurred_on+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'short'})}</small></div><div class="transaction-amount ${o.kind}">${o.kind==='income'?'+':o.kind==='expense'?'−':''}${money(o.amount_minor,a?.currency)}${o.kind==='transfer'?`<small>→ ${money(o.received_minor,accountBy(o.to_account_id)?.currency)}</small>`:''}</div>${actions?`<button class="icon-btn" data-duplicate="${o.id}" aria-label="${t("Повторить операцию")}">${icon('transfer',16)}</button><button class="icon-btn" data-edit="${o.id}" aria-label="${t("Изменить операцию")}">${icon('edit',16)}</button><button class="icon-btn danger-hover" data-delete="${o.id}" aria-label="${t("Удалить операцию")}">${icon('delete',16)}</button>`:''}</div>`;}).join('')}</div>`;}
 function operationsPage(){return `<section class="panel"><div class="period-filters" aria-label="${t('Дата')}">${[['today','Сегодня'],['week','Последние 7 дней'],['month','Месяц'],['custom','Выбрать период']].map(([period,label])=>`<button type="button" class="secondary" data-operation-period="${period}" aria-pressed="${state.dateRange===period}">${t(label)}</button>`).join('')}</div>${state.dateRange==='custom'?`<p class="muted active-period">${state.customPeriod.from} — ${state.customPeriod.to}</p>` : ''}<div class="filters"><label class="search-field">${icon('search',18)}<input id="search" placeholder="${t("Поиск по операциям")}" value="${esc(state.search)}" aria-label="${t("Поиск")}"></label><select id="account-filter" aria-label="${t("Счёт")}"><option value="">${t("Все счета")}</option>${state.accounts.map(a=>`<option value="${a.id}" ${state.accountFilter===a.id?'selected':''}>${esc(accountName(a))}</option>`).join('')}</select><select id="kind-filter" aria-label="${t("Тип операции")}"><option value="">${t("Все операции")}</option>${[['expense',t("Расходы")],['income',t("Доходы")],['transfer',t("Переводы")]].map(([v,n])=>`<option value="${v}" ${state.kindFilter===v?'selected':''}>${n}</option>`).join('')}</select><select id="category-filter" aria-label="${t("Категория")}"><option value="">${t("Все категории")}</option>${[...new Set(state.operations.filter(o=>o.kind!=='transfer').map(o=>o.category))].sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b),locale())).map(c=>`<option value="${esc(c)}" ${state.categoryFilter===c?'selected':''}>${esc(categoryLabel(c))}</option>`).join('')}</select><button class="secondary" id="export-csv">${icon('download',16)} CSV</button></div>${sharingButton(state)}<div id="operation-results">${operationResults()}</div></section>`;}
 function accountsPage(){return `<p class="page-intro">${t("Карты, наличные и накопления. Архив сохраняет историю.")}</p><label class="archive-toggle"><input type="checkbox" id="show-archived" ${state.showArchived?'checked':''}> ${t("Показывать архив")} (${state.accounts.filter(a=>a.archived).length})</label><div class="accounts-grid">${state.accounts.filter(a=>state.showArchived||!a.archived).map((a,i)=>`<section class="account-card color-${i%3} ${a.archived?'archived':''}"><div class="section-top">${icon('accounts',26)}<span class="currency-label">${a.currency}</span></div><h2>${esc(accountName(a))} ${a.archived?`<small class="archive-badge">${t("В архиве")}</small>`:''}</h2><div class="account-number">${a.last_four?'•••• '+esc(a.last_four):t("Личный счёт")}</div><div class="account-balance">${money(balance(a,state.operations),a.currency)}</div><div class="section-top"><small>${t("Начальный остаток")}: ${money(a.opening_minor,a.currency)}</small><button class="icon-btn" data-account="${a.id}" aria-label="${t("Изменить счёт")}">${icon('edit',16)}</button></div></section>`).join('')}<button class="new-account" id="new-account">${icon('plus',28)}<b>${t("Добавить счёт")}</b><small>${t("Карта, наличные или накопления")}</small></button></div>`;}
-function settingsPage(){return `<div class="settings-grid"><section class="panel"><div class="section-top"><h2>${icon('shield')} ${t("Личный аккаунт")}</h2></div><p class="profile-line"><span class="avatar">${profileInitials()}</span><span class="muted">${state.demo?t("Демонстрационный режим"):esc(state.user?.email)}</span></p><p>${t("Счета и операции доступны в твоём аккаунте.")}</p><div class="button-row"><button class="secondary" id="change-password">${icon('lock',16)} ${t("Изменить пароль")}</button><button class="secondary" id="settings-signout">${icon('logout',16)} ${state.demo?t("Выйти из демоверсии"):t("Выйти из аккаунта")}</button></div><div class="button-row profile-preferences">${languageButton()}<button class="secondary theme-toggle" id="theme-toggle" type="button" aria-label="${t("Сменить тему")}">${t("Тема")}</button></div>${inviteForm(state)}</section><section class="panel"><h2>Telegram</h2><p>${t("Открывает My Finances прямо в Telegram.")}</p><a class="secondary button-link" href="https://t.me/my_finances_app" target="_blank" rel="noopener">${t("Открыть My Finances в Telegram")}</a>${telegramBrandingControls()}</section><section class="panel"><h2>${t("Твои данные")}</h2><p>${t("Скачай операции в формате Excel.")}</p><div class="button-row"><button class="secondary" id="export-all">${icon('download',16)} ${t("Все операции")} · Excel</button></div></section><section class="panel"><h2>${t("Как считаются деньги")}</h2><p>${t("Сумы и доллары считаются отдельно. Переводы между своими счетами меняют остатки, но не увеличивают доходы или расходы.")}</p><p class="fine">Finances · v4.3.0 · ${t("Часовой пояс: Ташкент")}</p></section></div>`;}
+function settingsPage(){return `<div class="settings-grid"><section class="panel"><div class="section-top"><h2>${icon('shield')} ${t("Личный аккаунт")}</h2></div><p class="profile-line"><span class="avatar">${profileInitials()}</span><span class="muted">${state.demo?t("Демонстрационный режим"):esc(state.user?.email)}</span></p><p>${t("Счета и операции доступны в твоём аккаунте.")}</p><div class="button-row"><button class="secondary" id="change-password">${icon('lock',16)} ${t("Изменить пароль")}</button><button class="secondary" id="settings-signout">${icon('logout',16)} ${state.demo?t("Выйти из демоверсии"):t("Выйти из аккаунта")}</button></div><div class="button-row profile-preferences">${languageButton()}<button class="secondary theme-toggle" id="theme-toggle" type="button" aria-label="${t("Сменить тему")}">${t("Тема")}</button></div>${inviteForm(state)}</section><section class="panel"><h2>Telegram</h2><p>${t("Открывает My Finances прямо в Telegram.")}</p><a class="secondary button-link" href="https://t.me/my_finances_app" target="_blank" rel="noopener">${t("Открыть My Finances в Telegram")}</a>${telegramBrandingControls()}</section><section class="panel"><h2>${t("Твои данные")}</h2><p>${t("Скачай операции в формате Excel.")}</p><div class="button-row"><button class="secondary" id="export-all">${icon('download',16)} ${t("Все операции")} · Excel</button></div></section><section class="panel"><h2>${t("Как считаются деньги")}</h2><p>${t("Сумы и доллары считаются отдельно. Переводы между своими счетами меняют остатки, но не увеличивают доходы или расходы.")}</p><p class="fine">Finances · v4.3.1 · ${t("Часовой пояс: Ташкент")}</p></section></div>`;}
 function datePeriodModal() {
   const {from, to} = state.customPeriod ?? {from:state.month+'-01', to:localDate()};
   openModal(t('Выбрать период'), `<form id="operation-period-form">
@@ -189,6 +274,7 @@ function datePeriodModal() {
   };
 }
 function bind(){
+  bindChartDays();
   document.querySelectorAll('[data-operation-period]').forEach(button=>button.onclick=()=>{
     if (button.dataset.operationPeriod==='custom') return datePeriodModal();
     state.dateRange=button.dataset.operationPeriod;

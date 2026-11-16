@@ -10,6 +10,15 @@ export const languages = {
 
 // Each row contains the Russian key followed by es, fr, de, pt and it.
 const rows = [
+  ['Разница за день','Saldo diario','Solde quotidien','Tagessaldo','Saldo diário','Saldo giornaliero'],
+  ['Итог с начала месяца','Saldo acumulado del mes','Solde depuis le début du mois','Saldo seit Monatsbeginn','Saldo acumulado do mês','Saldo da inizio mese'],
+  ["Денежный поток","Flujo de caja","Flux de trésorerie","Geldfluss","Fluxo de caixa","Flusso di cassa"],
+  ["Доходы минус расходы","Ingresos menos gastos","Revenus moins dépenses","Einnahmen minus Ausgaben","Receitas menos despesas","Entrate meno uscite"],
+  ["Выбери день, чтобы посмотреть суммы и операции.","Selecciona un día para ver los totales y movimientos.","Sélectionnez un jour pour voir les totaux et les transactions.","Wähle einen Tag, um Summen und Buchungen zu sehen.","Selecione um dia para ver totais e transações.","Seleziona un giorno per vedere totali e movimenti."],
+  ["Операции за день","Movimientos del día","Transactions du jour","Buchungen des Tages","Transações do dia","Movimenti del giorno"],
+  ["За этот день нет доходов и расходов.","No hay ingresos ni gastos en este día.","Aucun revenu ni dépense ce jour-là.","Keine Einnahmen oder Ausgaben an diesem Tag.","Não há receitas nem despesas neste dia.","Nessuna entrata o uscita in questo giorno."],
+  ["Доходы","Ingresos","Revenus","Einnahmen","Receitas","Entrate"],
+  ["Расходы","Gastos","Dépenses","Ausgaben","Despesas","Uscite"],
   ["Выбрать период","Periodo personalizado","Période personnalisée","Eigener Zeitraum","Período personalizado","Periodo personalizzato"],
   ["Дата начала","Fecha de inicio","Date de début","Startdatum","Data inicial","Data di inizio"],
   ["Дата окончания","Fecha de fin","Date de fin","Enddatum","Data final","Data di fine"],
