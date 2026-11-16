@@ -223,6 +223,40 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 .net-column .cash-negative { top: 50%; border-radius: 0 0 4px 4px; }
 .net-column .net-zero { top: 50%; height: 2px; color: var(--muted); }
 .chart-day-records h3 { margin-block: 18px 6px; }
+.reports-layout { display: grid; gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.reports-layout > :first-child, .reports-layout > :last-child { grid-column: 1/-1; }
+.reports-layout > section, .report-table-scroll { min-width: 0; }
+.report-currencies { justify-self: start; }
+.report-currencies button { min-height: 44px; }
+.report-calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-top: 14px; }
+.report-calendar > span { text-align: center; font-size: .8rem; }
+.report-calendar button {
+  display: grid; place-content: center; min-height: 44px; padding: 4px 0; text-align: center;
+  color: var(--text); border: 1px solid var(--line); border-radius: 7px;
+  background: color-mix(in srgb,var(--red) var(--intensity),var(--panel));
+}
+.report-calendar button > small { font-size: .68rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-calendar button:focus-visible { outline: 2px solid var(--accent); }
+.report-trend { display: grid; gap: 12px; margin-top: 14px; }
+.trend-row h3 { margin: 0 0 4px; font-size: .88rem; }
+.trend-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.trend-pair > div { display: grid; gap: 3px; font-size: .8rem; overflow-wrap: anywhere; }
+.trend-pair span, .report-recurring small { color: var(--muted); }
+.trend-pair i { display: block; height: 5px; width: var(--value); border-radius: 9px; }
+.trend-income { background: var(--green); }
+.trend-expense { background: var(--red); }
+.report-table-scroll { overflow-x: auto; }
+.report-table { width: 100%; border-collapse: collapse; margin-top: 14px; text-align: start; }
+.report-table th, .report-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: start; }
+.report-table td { white-space: nowrap; }
+.report-recurring { margin: 10px 0 0; padding: 0; list-style: none; }
+.report-recurring li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.report-recurring small { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.report-recurring strong { overflow-wrap: anywhere; }
+
+@media (max-width: 950px) {
+  .reports-layout { grid-template-columns: minmax(0,1fr); }
+}
 
 @media (max-width: 800px) {
   .dashboard {

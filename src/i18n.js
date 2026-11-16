@@ -3,6 +3,19 @@ export {languages};
 import {expenseCategories, incomeCategories} from './finance.js';
 
 const english = {
+  "Отчёты": "Reports",
+  "Аналитика": "Analytics",
+  "За этот период нет данных.": "No data for this period.",
+  "Изменение": "Change",
+  "Доля сбережений": "Savings rate",
+  "Доля дохода, оставшаяся после расходов.": "Share of income left after expenses.",
+  "Доля рассчитывается, когда есть доход.": "The rate is calculated when there is income.",
+  "Календарь расходов": "Spending calendar",
+  "Доходы и расходы за 6 месяцев": "Six months of income and expenses",
+  "Расходы по категориям: месяц к месяцу": "Spending by category, month over month",
+  "Возможные регулярные платежи": "Possible recurring payments",
+  "Ищем расходы с одинаковой суммой и заметкой за три месяца подряд.": "Matches expenses with the same amount and note across three consecutive months.",
+  "Похожих ежемесячных расходов пока нет.": "No matching monthly expenses yet.",
   "Разница за день": "Daily net",
   "Итог с начала месяца": "Month-to-date net",
   "Денежный поток": "Cash flow",

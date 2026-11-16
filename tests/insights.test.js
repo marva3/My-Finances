@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {build} from 'esbuild';
+import {recurringExpenses} from '../src/finance.js';
+
+test('recurring suggestions require three consecutive months on the same account', () => {
+  const expenses = ['2025-01-31','2025-02-28','2025-03-31'].map(occurred_on=>({
+    occurred_on,kind:'expense',account_id:'card',category:'Подписки',amount_minor:1000,note:'Internet',
+  }));
+  const [first,second,third] = expenses;
+  assert.deepEqual(recurringExpenses(expenses,new Set(['card']),'2025-03'),[third]);
+  assert.deepEqual(recurringExpenses([first,{...second,account_id:'other'},third],new Set(['card','other']),'2025-03'),[]);
+  assert.deepEqual(recurringExpenses([first,second,{...third,amount_minor:1200}],new Set(['card']),'2025-03'),[]);
+  assert.deepEqual(recurringExpenses(expenses,new Set(['card']),'2025-05'),[]);
+});
 
 test('the demo shows localized income charts and filters by the saved category', async () => {
   const bundle = await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',platform:'browser'});
@@ -48,6 +60,12 @@ test('the demo shows localized income charts and filters by the saved category',
     firstDay.focus();
     firstDay.dispatchEvent(new window.KeyboardEvent('keydown',{key:'End',bubbles:true}));
     assert.equal(doc.activeElement,doc.querySelector('.net-chart .chart-day:last-child'));
+    click('[data-page="reports"]');
+    assert.equal(doc.querySelectorAll('.report-trend .trend-row').length,6);
+    assert.equal(doc.querySelector('#report-savings-rate').textContent,'—');
+    click(`[data-report-day="${day}"]`);
+    assert.match(modal.querySelector('.cash-flow-figures').textContent,/12 USD/);
+    click('#close-modal');
     click('[data-page="operations"]');
     const filter = doc.querySelector('#category-filter');
     filter.value = 'Еда';

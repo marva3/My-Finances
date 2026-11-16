@@ -48,3 +48,32 @@ export function monthlyActivity(accounts, operations, month, currency) {
   }
   return activity;
 }
+
+export function recurringExpenses(operations, accountIds, month) {
+  const earliest = previousMonth(previousMonth(previousMonth(month)));
+  const latest = previousMonth(month);
+  const today = localDate();
+  const groups = new Map();
+  for (const entry of operations) {
+    const entryMonth = entry.occurred_on.slice(0,7);
+    if (entry.kind!=='expense' || !accountIds.has(entry.account_id) ||
+        entryMonth<earliest || entryMonth>month || entry.occurred_on>today) continue;
+    const note = entry.note?.trim().replace(/\s+/g,' ').toLowerCase();
+    if (!note) continue;
+    const key = JSON.stringify([entry.account_id,entry.category,Number(entry.amount_minor),note]);
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(entry);
+  }
+  return [...groups.values()].flatMap(entries=>{
+    const ordered = entries.sort((a,b)=>b.occurred_on.localeCompare(a.occurred_on));
+    const last = ordered[0];
+    const lastMonth = last.occurred_on.slice(0,7);
+    if (lastMonth<latest) return [];
+    const expectedMonths = [lastMonth,previousMonth(lastMonth),previousMonth(previousMonth(lastMonth))];
+    const day = Number(last.occurred_on.slice(8));
+    const matches = expectedMonths.every(key=>ordered.filter(entry=>entry.occurred_on.startsWith(key+'-') &&
+      Math.abs(Number(entry.occurred_on.slice(8))-day)<=4).length===1);
+    return matches ? [last] : [];
+  }).sort((a,b)=>Number(b.amount_minor)-Number(a.amount_minor));
+}
+

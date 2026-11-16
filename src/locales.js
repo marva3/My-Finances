@@ -10,6 +10,19 @@ export const languages = {
 
 // Each row contains the Russian key followed by es, fr, de, pt and it.
 const rows = [
+  ["Отчёты","Informes","Rapports","Berichte","Relatórios","Report"],
+  ["Аналитика","Análisis","Analyse","Analyse","Análise","Analisi"],
+  ["За этот период нет данных.","No hay datos para este periodo.","Aucune donnée pour cette période.","Keine Daten für diesen Zeitraum.","Sem dados para este período.","Nessun dato per questo periodo."],
+  ["Изменение","Cambio","Variation","Veränderung","Variação","Variazione"],
+  ["Доля сбережений","Tasa de ahorro","Taux d’épargne","Sparquote","Taxa de poupança","Tasso di risparmio"],
+  ["Доля дохода, оставшаяся после расходов.","Parte de los ingresos que queda tras los gastos.","Part du revenu restante après les dépenses.","Anteil der Einnahmen nach Abzug der Ausgaben.","Parcela da renda que resta após as despesas.","Quota del reddito rimasta dopo le spese."],
+  ["Доля рассчитывается, когда есть доход.","La tasa se calcula cuando hay ingresos.","Le taux est calculé lorsque des revenus existent.","Die Quote wird bei vorhandenen Einnahmen berechnet.","A taxa é calculada quando há renda.","Il tasso si calcola quando ci sono entrate."],
+  ["Календарь расходов","Calendario de gastos","Calendrier des dépenses","Ausgabenkalender","Calendário de despesas","Calendario delle spese"],
+  ["Доходы и расходы за 6 месяцев","Ingresos y gastos de seis meses","Revenus et dépenses sur six mois","Einnahmen und Ausgaben über sechs Monate","Receitas e despesas de seis meses","Entrate e uscite di sei mesi"],
+  ["Расходы по категориям: месяц к месяцу","Gastos por categoría, mes a mes","Dépenses par catégorie, mois par mois","Ausgaben nach Kategorie im Monatsvergleich","Despesas por categoria, mês a mês","Spese per categoria, mese su mese"],
+  ["Возможные регулярные платежи","Posibles pagos recurrentes","Paiements récurrents possibles","Mögliche wiederkehrende Zahlungen","Possíveis pagamentos recorrentes","Possibili pagamenti ricorrenti"],
+  ["Ищем расходы с одинаковой суммой и заметкой за три месяца подряд.","Busca gastos con el mismo importe y nota durante tres meses seguidos.","Recherche des dépenses de même montant et note pendant trois mois consécutifs.","Sucht Ausgaben mit gleichem Betrag und gleicher Notiz in drei aufeinanderfolgenden Monaten.","Identifica despesas com o mesmo valor e a mesma nota em três meses consecutivos.","Cerca spese con lo stesso importo e la stessa nota per tre mesi consecutivi."],
+  ["Похожих ежемесячных расходов пока нет.","Aún no hay gastos mensuales similares.","Aucune dépense mensuelle similaire pour le moment.","Noch keine passenden monatlichen Ausgaben.","Ainda não há despesas mensais semelhantes.","Nessuna spesa mensile simile per ora."],
   ['Разница за день','Saldo diario','Solde quotidien','Tagessaldo','Saldo diário','Saldo giornaliero'],
   ['Итог с начала месяца','Saldo acumulado del mes','Solde depuis le début du mois','Saldo seit Monatsbeginn','Saldo acumulado do mês','Saldo da inizio mese'],
   ["Денежный поток","Flujo de caja","Flux de trésorerie","Geldfluss","Fluxo de caixa","Flusso di cassa"],
