@@ -38,10 +38,15 @@ test('the demo shows localized income charts and filters by the saved category',
     assert.equal(doc.documentElement.lang,'en');
     assert.equal(window.localStorage.getItem('finances-language'),'en');
     click('#try-demo');
+    assert.equal(doc.querySelector('.income-panel'),null);
+    click('[data-page="reports"]');
+    click('.report-breakdown > summary');
+    assert.ok(doc.querySelector('.report-breakdown').open);
     assert.match(doc.querySelector('.income-panel').textContent,/Daily income/);
     assert.equal(doc.querySelectorAll('.income-panel tbody tr').length,1);
     assert.match(doc.querySelector('.income-categories-panel').textContent,/Salary/);
     click('[data-currency="USD"]');
+    assert.ok(doc.querySelector('.report-breakdown').open);
     assert.match(doc.querySelector('.income-panel').textContent,/No income this month/);
     assert.match(doc.querySelector('.spending-panel tbody').textContent,/12 USD/);
     const day = doc.querySelector('.spending-panel tbody th').textContent;
@@ -53,6 +58,7 @@ test('the demo shows localized income charts and filters by the saved category',
     ]);
     assert.equal(modal.querySelectorAll('.chart-day-records .transaction').length,1);
     click('#close-modal');
+    click('[data-page="home"]');
     click('[data-cash-flow-mode="cumulative"]');
     assert.equal(doc.querySelector('.net-chart').getAttribute('aria-label'),'Month-to-date net');
     assert.match(doc.querySelector('.net-chart .chart-day:last-child').getAttribute('aria-label'),/-12 USD/);

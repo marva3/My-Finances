@@ -17,14 +17,6 @@ const responses = {
   unavailable: 'Не удалось выполнить запрос. Попробуй позже.',
 };
 
-export function passwordAccountControls() {
-  return `<div class="password-account-actions">
-    <button type="button" class="secondary wide" data-password-account="register">${t(flags.register)}</button>
-    <button type="button" class="text-btn" data-password-account="login">${t(flags.login)}</button>
-    <button type="button" class="text-btn" data-password-account="recover">${t(flags.recover)}</button>
-  </div>`;
-}
-
 export function bindPasswordAccount({db, url, key, openModal, toast, esc, state, onLogin}) {
   for (const button of document.querySelectorAll('[data-password-account]')) {
     button.onclick = () => {

@@ -3,6 +3,9 @@ export {languages};
 import {expenseCategories, incomeCategories} from './finance.js';
 
 const english = {
+  "Вход по логину и помощь": "Username sign-in and account help",
+  "Подробные графики и категории": "Detailed charts and categories",
+  "Нажми на день, чтобы увидеть суммы и операции. Чем темнее ячейка, тем больше расходы.": "Select a day to see totals and transactions. Darker cells indicate higher spending.",
   "Выбери более надёжный пароль. Код восстановления ещё действует.": "Choose a stronger password. Your recovery code is still valid.",
   "Регистрация по логину": "Create an account with a username",
   "Войти по логину": "Sign in with a username",
@@ -89,6 +92,7 @@ const english = {
   "Последние 7 дней": "Last 7 days",
   "Текущий месяц": "This month",
   "Выбери имя пользователя": "Choose a username",
+  "Позже": "Later",
   "Проверить получателя": "Check recipient",
   "Получатель найден": "Recipient found",
   "Итог за день": "Daily total",

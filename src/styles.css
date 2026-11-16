@@ -188,9 +188,9 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 .staff-code { display: block; margin-block: 10px; overflow-wrap: anywhere; user-select: all; }
 
 .dashboard {
-  grid-template-areas: 'balance wallet' 'flow wallet' 'cash-flow cash-flow'
-    'budget comparison' 'spending categories' 'income income-categories' 'recent recent';
+  grid-template-areas: 'balance wallet' 'flow wallet' 'cash-flow cash-flow' 'recent recent';
 }
+.dashboard:not(:has(.cash-flow-panel)) { grid-template-areas: 'balance wallet' 'flow wallet' 'recent recent'; }
 .cash-flow-panel { grid-area: cash-flow; min-width: 0; }
 .spending-panel, .income-panel { min-width: 0; }
 .cash-flow-figures {
@@ -227,7 +227,10 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 .net-column .net-zero { top: 50%; height: 2px; color: var(--muted); }
 .chart-day-records h3 { margin-block: 18px 6px; }
 .reports-layout { display: grid; gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
-.reports-layout > :first-child, .reports-layout > :last-child { grid-column: 1/-1; }
+.reports-layout > :first-child, .report-calendar-panel, .report-breakdown { grid-column: 1/-1; }
+.reports-layout > .budget-panel { grid-area: auto; }
+.report-calendar-panel .section-top { margin-bottom: 6px; }
+.report-calendar-panel .section-top > span { text-align: end; }
 .reports-layout > section, .report-table-scroll { min-width: 0; }
 .report-currencies { justify-self: start; }
 .report-currencies button { min-height: 44px; }
@@ -239,7 +242,26 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
   background: color-mix(in srgb,var(--red) var(--intensity),var(--panel));
 }
 .report-calendar button > small { font-size: .68rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.report-calendar button:focus-visible { outline: 2px solid var(--accent); }
+.report-calendar button > .calendar-compact { display: none; }
+.report-calendar button:hover { border-color: var(--accent); }
+.report-calendar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.report-breakdown-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 12px; }
+.report-breakdown-grid > .panel { grid-area: auto; }
+.report-breakdown > summary, .auth-options > summary {
+  min-height: 44px; padding: 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--panel); color: var(--accent);
+  cursor: pointer; font-weight: 650;
+}
+.report-breakdown > summary:focus-visible, .auth-options > summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.auth-options { margin-top: 10px; }
+.auth-option-list { display: grid; padding: 4px 12px; }
+.auth-option-list .text-btn { justify-content: start; text-align: start; min-height: 44px; margin: 0; }
+.auth-option-list > #show-signup, .auth-option-list > #show-verification { margin: 0; }
+.auth-form > #try-demo { min-height: 44px; margin-top: 8px; }
+.welcome-panel.welcome-first-account { display: block; }
+.welcome-first-account h2 { margin-top: 14px; }
 .report-trend { display: grid; gap: 12px; margin-top: 14px; }
 .trend-row h3 { margin: 0 0 4px; font-size: .88rem; }
 .trend-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
@@ -258,22 +280,29 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 .report-recurring strong { overflow-wrap: anywhere; }
 
 @media (max-width: 950px) {
-  .reports-layout { grid-template-columns: minmax(0,1fr); }
+  .reports-layout, .report-breakdown-grid { grid-template-columns: minmax(0,1fr); }
 }
 
 @media (max-width: 800px) {
   .dashboard {
-    grid-template-areas: 'balance balance' 'flow flow' 'cash-flow cash-flow' 'budget comparison'
-      'wallet wallet' 'spending spending' 'categories categories' 'income income'
-      'income-categories income-categories' 'recent recent';
+    grid-template-areas: 'balance balance' 'flow flow' 'recent recent' 'wallet wallet' 'cash-flow cash-flow';
+  }
+  .dashboard:not(:has(.cash-flow-panel)) {
+    grid-template-areas: 'balance balance' 'flow flow' 'recent recent' 'wallet wallet';
   }
 }
 
 @media (max-width: 550px) {
+  .auth-story { padding: 18px 25px; }
+  .auth-story > :not(.brand) { display: none; }
   .dashboard {
-    grid-template-areas: 'balance' 'flow' 'cash-flow' 'budget' 'comparison' 'wallet'
-      'spending' 'categories' 'income' 'income-categories' 'recent';
+    grid-template-areas: 'balance' 'flow' 'recent' 'wallet' 'cash-flow';
   }
+  .dashboard:not(:has(.cash-flow-panel)) {
+    grid-template-areas: 'balance' 'flow' 'recent' 'wallet';
+  }
+  .report-calendar button > .calendar-amount { display: none; }
+  .report-calendar button > .calendar-compact { display: block; }
   .chart .chart-day { flex-basis: 30px; }
   .cash-flow-figures { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .cash-flow-figures > div:last-child { grid-column: 1/-1; }

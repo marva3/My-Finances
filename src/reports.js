@@ -1,7 +1,7 @@
 import {monthlyActivity, previousMonth, recurringExpenses} from './finance.js';
 import {categoryLabel, locale, t} from './i18n.js';
 
-export function reportsPanel(state, money, esc) {
+export function reportsPanel(state, money, esc, {budget, breakdown, breakdownOpen}) {
   const {accounts,operations,month,currency} = state;
   const monthly = [];
   for (let period=month; monthly.length<6; period=previousMonth(period)) {
@@ -16,6 +16,7 @@ export function reportsPanel(state, money, esc) {
   const noData = `<p class="muted">${t('За этот период нет данных.')}</p>`;
 
   const maxExpense = Math.max(1,...current.expense.days);
+  const compact = new Intl.NumberFormat(locale(),{notation:'compact',maximumFractionDigits:1});
   const monthStart = new Date(month+'-01T12:00:00Z');
   const offset = (monthStart.getUTCDay()+6)%7;
   const weekday = new Intl.DateTimeFormat(locale(),{weekday:'short',timeZone:'UTC'});
@@ -25,11 +26,12 @@ export function reportsPanel(state, money, esc) {
     ${'<span aria-hidden="true"></span>'.repeat(offset)}
     ${current.expense.days.map((expense,index)=>{
       const day=index+1;
-      const intensity=expense?15+Math.round(expense/maxExpense*65):0;
+      const intensity=expense?12+Math.round(expense/maxExpense*33):0;
       const date=dayFormat.format(new Date(month+'-'+String(day).padStart(2,'0')+'T12:00:00Z'));
       return `<button type="button" data-report-day="${day}" style="--intensity:${intensity}%"
         aria-label="${esc(date+' · '+t('Расходы')+' '+amount(expense))}">
-        <span>${day}</span>${expense?`<small>${esc(amount(expense).replace(' '+currency,''))}</small>`:''}</button>`;
+        <span>${day}</span>${expense?`<small class="calendar-amount">${esc(amount(expense).replace(' '+currency,''))}</small>
+        <small class="calendar-compact">${esc(compact.format(expense/100))}</small>`:''}</button>`;
     }).join('')}
   </div>`;
 
@@ -64,13 +66,21 @@ export function reportsPanel(state, money, esc) {
       ${['UZS','USD'].map(code=>`<button type="button" data-currency="${code}" aria-pressed="${code===currency}"
         class="${code===currency?'selected':''}">${code}</button>`).join('')}
     </div>
+    <section class="panel report-calendar-panel">
+      <div class="section-top">
+        <h2>${t('Календарь расходов')}</h2>
+        <span class="muted small">${esc(monthName(month))} · ${currency}</span>
+      </div>
+      <p class="fine">${t('Нажми на день, чтобы увидеть суммы и операции. Чем темнее ячейка, тем больше расходы.')}</p>
+      ${calendar}
+    </section>
+    ${budget}
     <section class="panel"><h2>${t('Доля сбережений')}</h2>
       <dl class="cash-flow-figures"><div><dt>${t('Доходы')}</dt><dd>${amount(current.income.total)}</dd></div>
         <div><dt>${t('Доходы минус расходы')}</dt><dd>${amount(net)}</dd></div>
         <div><dt>${t('Доля сбережений')}</dt><dd id="report-savings-rate">${rate}</dd></div></dl>
       <p class="fine">${t(current.income.total>0?'Доля дохода, оставшаяся после расходов.':'Доля рассчитывается, когда есть доход.')}</p>
     </section>
-    <section class="panel"><h2>${t('Календарь расходов')}</h2>${calendar}</section>
     <section class="panel"><h2>${t('Доходы и расходы за 6 месяцев')}</h2><div class="report-trend">${trend}</div></section>
     <section class="panel"><h2>${t('Расходы по категориям: месяц к месяцу')}</h2>${categoryTable}</section>
     <section class="panel"><h2>${t('Возможные регулярные платежи')}</h2>
@@ -80,5 +90,9 @@ export function reportsPanel(state, money, esc) {
         <small>${esc(categoryLabel(entry.category))} · ${esc(accountNames.get(entry.account_id)??'')} · ${esc(dayFormat.format(new Date(entry.occurred_on+'T12:00:00Z')))}</small>
       </div><b>${amount(entry.amount_minor)}</b></li>`).join('')}</ul>`:`<p class="muted">${t('Похожих ежемесячных расходов пока нет.')}</p>`}
     </section>
+    <details class="report-breakdown"${breakdownOpen?' open':''}>
+      <summary>${t('Подробные графики и категории')}</summary>
+      <div class="report-breakdown-grid">${breakdown}</div>
+    </details>
   </div>`;
 }
