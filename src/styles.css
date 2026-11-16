@@ -326,3 +326,51 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 @media (max-width: 370px) {
   .category-controls { grid-template-columns: 1fr; gap: 2px; }
 }
+
+.auth-tools { position: absolute; inset: 16px 20px auto auto; display: flex; align-items: center; gap: 8px; }
+.language-toggle {
+  width: auto; max-inline-size: 9rem; min-block-size: 36px; padding: 5px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--text);
+}
+.auth-tools .theme-toggle { min-height: 36px; padding: 5px 10px; }
+.auth-panel .auth-form { margin-block: 35px 12px; }
+.currency-switcher { display: flex; flex-wrap: wrap; align-items: start; gap: 7px; }
+.currency-switcher details { position: relative; min-width: 0; }
+.currency-switcher summary { padding: 7px; color: inherit; cursor: pointer; }
+.currency-switcher .currency-field {
+  position: absolute; z-index: 5; inset-inline-end: 0; width: min(250px,75vw); padding: 12px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+}
+.balance-card:has(.currency-switcher details[open]) { overflow: visible; }
+.currency-field label { display: block; min-width: 0; }
+.currency-field select { width: 100%; text-overflow: ellipsis; }
+.currency-field input, .currency-field select { font-size: 16px; }
+.form-row > .currency-field { min-width: 0; }
+.report-currencies .currency-switcher .currency-field { inset-inline-start: 0; }
+.report-currencies .segmented { background: var(--surface-soft); border-color: var(--line); }
+.report-currencies .segmented button:not(.selected) { color: var(--muted); }
+
+.admin-page { width: min(1200px,100%); margin-inline: auto; padding: 28px clamp(12px,4vw,38px); }
+.admin-page .brand { margin-block-end: 12px; font-size: 1rem; }
+.admin-page header { flex-wrap: wrap; }
+.staff-charts { grid-column: 1/-1; min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.staff-timeline, .staff-bars { list-style: none; padding: 0; margin: 16px 0 0; }
+.staff-timeline { display: flex; overflow-x: auto; gap: 8px; }
+.staff-timeline li { display: grid; grid-template-rows: 1fr auto auto; min-width: 44px; text-align: center; }
+.staff-timeline li span { grid-row: 3; font-size: .7rem; white-space: nowrap; }
+.staff-timeline li strong { grid-row: 2; }
+.staff-timeline meter { grid-row: 1; align-self: center; justify-self: center; writing-mode: vertical-lr; direction: rtl; width: 15px; height: 85px; }
+.staff-bars li { display: grid; grid-template-columns: minmax(74px,auto) 1fr auto; gap: 8px; align-items: center; margin-block: 6px; }
+.staff-bars li strong { grid-column: 3; grid-row: 1; }
+.staff-bars meter { grid-column: 2; grid-row: 1; width: 100%; }
+.staff-charts meter { accent-color: var(--accent); }
+@media (max-width: 700px) {
+  .staff-charts { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 550px) {
+  .auth-tools { position: static; align-self: flex-end; margin-block-end: 12px; }
+  .auth-panel .auth-form { margin-block-start: 0; }
+  .balance-card .section-top { flex-wrap: wrap; }
+  .balance-card .currency-switcher .currency-field { inset-inline-start: 0; inset-inline-end: auto; }
+  .form-row:has(> .currency-field) { grid-template-columns: minmax(0,1fr); }
+}

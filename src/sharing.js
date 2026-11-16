@@ -1,5 +1,6 @@
 import {t, categoryLabel, locale} from './i18n.js';
-import {currencies, expenseCategories, incomeCategories, toMinor, localDate} from './finance.js';
+import {expenseCategories, incomeCategories, toMinor, localDate} from './finance.js';
+import {bindCurrencyField, currencyField} from './currency-picker.js';
 
 const errorMessages = {
   sharing_sign_in:'Обмен записями доступен после входа',
@@ -71,8 +72,8 @@ export function bindSharing({db,state,openModal,submit,toast,ensureUser,activeAc
           <label>${t('Имя получателя')}<input name="recipient" placeholder="@username" autocomplete="off" maxlength="25" required></label>
           <div class="button-row"><button class="secondary" type="button" data-check-recipient>${t('Проверить получателя')}</button><span role="status" data-recipient-status></span></div>
           <label>${t('Запись для получателя')}<select name="kind"><option value="expense">${t('Расход')}</option><option value="income">${t('Доход')}</option></select></label>
-          <div class="form-row"><label>${t('Сумма')}<input name="amount" inputmode="decimal" required></label>
-            <label>${t('Валюта')}<select name="currency">${currencies.map(currency=>`<option>${currency}</option>`).join('')}</select></label></div>
+          <label>${t('Сумма')}<input name="amount" inputmode="decimal" required></label>
+          ${currencyField(state.currency)}
           <label>${t('Категория')}<select name="category"></select></label>
           <label>${t('Дата')}<input name="date" type="date" value="${localDate()}" required></label>
           <label>${t('Заметка · необязательно')}<input name="note" maxlength="500"></label>
@@ -82,6 +83,7 @@ export function bindSharing({db,state,openModal,submit,toast,ensureUser,activeAc
         ${[[inbox.data,true,'Входящие'],[outbox.data,false,'Отправленные']].map(([rows,incoming,title])=>`
           <section class="shared-list"><h3>${t(title)}</h3>${rows.length?rows.map(row=>record(row,incoming)).join(''):`<p class="muted">${t('Нет записей')}</p>`}</section>
         `).join('')}`;
+        bindCurrencyField(content);
         const profile = content.querySelector('#sharing-profile');
         profile.onsubmit = event => {
           event.preventDefault();

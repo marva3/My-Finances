@@ -50,11 +50,11 @@ function replyFor(text, english) {
   const command = /^\/(start|app|help)(?:\s|$)/.exec(text)?.[1];
   if (!command) return null;
   if (english) {
-    if (command === 'help') return 'My Finances tracks your income and expenses in UZS and USD.\n\n/start — get started\n/app — open the app\n/help — show help\n\nUse the button below to open your account.';
+    if (command === 'help') return 'My Finances tracks your income and expenses in multiple currencies.\n\n/start — get started\n/app — open the app\n/help — show help\n\nUse the button below to open your account.';
     return 'Open My Finances to view your accounts or record a transaction.';
   }
   if (command === 'help') {
-    return 'Finances — учёт доходов и расходов в сумах и долларах.\n\n/start — начало\n/app — открыть приложение\n/help — помощь\n\nНажми кнопку ниже и войди в свой аккаунт. Финансовые записи и пароли в этот чат отправлять не нужно.';
+    return 'Finances — учёт доходов и расходов в разных валютах.\n\n/start — начало\n/app — открыть приложение\n/help — помощь\n\nНажми кнопку ниже и войди в свой аккаунт. Финансовые записи и пароли в этот чат отправлять не нужно.';
   }
   return command === 'start'
     ? 'Добро пожаловать в Finances! Здесь можно открыть приложение для учёта личных финансов.\n\nНажми «Открыть Finances» и войди в свой аккаунт.'

@@ -3,6 +3,18 @@ export {languages};
 import {expenseCategories, incomeCategories} from './finance.js';
 
 const english = {
+  "Поиск валюты": "Search currencies",
+  "Валюты не найдены": "No matching currencies",
+  "Другие валюты": "Other currencies",
+  "Валюты учитываются отдельно. Переводы между своими счетами меняют остатки, но не увеличивают доходы или расходы.": "Balances are tracked separately by currency. Transfers between your accounts only affect balances.",
+  "Регистрации за 30 дней": "Registrations in the last 30 days",
+  "Операции за 30 дней": "Transactions in the last 30 days",
+  "Операции по типам за 30 дней": "Transactions by type in the last 30 days",
+  "Счета по валютам": "Accounts by currency",
+  "Доступ закрыт": "Access restricted",
+  "Панель доступна владельцу и модераторам.": "This dashboard is available to the owner and moderators.",
+  "Принять приглашение модератора": "Accept moderator invitation",
+  "Личный учёт доходов и расходов": "Personal income and expense tracking",
   "Вход по логину и помощь": "Username sign-in and account help",
   "Подробные графики и категории": "Detailed charts and categories",
   "Нажми на день, чтобы увидеть суммы и операции. Чем темнее ячейка, тем больше расходы.": "Select a day to see totals and transactions. Darker cells indicate higher spending.",
@@ -493,8 +505,6 @@ export function setLanguage(value) {
 function applyLanguage() {
   document.documentElement.lang = language;
   document.title = 'My Finances';
-  document.querySelector('meta[name="description"]')?.setAttribute('content',language === 'en'
-    ? 'Track personal income and expenses in UZS and USD.'
-    : 'Личный учёт доходов и расходов в сумах и долларах.');
+  document.querySelector('meta[name="description"]')?.setAttribute('content',t('Личный учёт доходов и расходов'));
 }
 applyLanguage();

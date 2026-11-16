@@ -1,5 +1,6 @@
 import {monthlyActivity, previousMonth, recurringExpenses} from './finance.js';
 import {categoryLabel, locale, t} from './i18n.js';
+import {currencySwitcher} from './currency-picker.js';
 
 export function reportsPanel(state, money, esc, {budget, breakdown, breakdownOpen}) {
   const {accounts,operations,month,currency} = state;
@@ -62,10 +63,7 @@ export function reportsPanel(state, money, esc, {budget, breakdown, breakdownOpe
   const accountNames = new Map(accounts.filter(a=>a.currency===currency).map(a=>[a.id,a.name]));
   const recurring = recurringExpenses(operations,new Set(accountNames.keys()),month);
   return `<div class="reports-layout">
-    <div class="segmented report-currencies" aria-label="${t('Валюта')}">
-      ${['UZS','USD'].map(code=>`<button type="button" data-currency="${code}" aria-pressed="${code===currency}"
-        class="${code===currency?'selected':''}">${code}</button>`).join('')}
-    </div>
+    <div class="report-currencies">${currencySwitcher(currency)}</div>
     <section class="panel report-calendar-panel">
       <div class="section-top">
         <h2>${t('Календарь расходов')}</h2>

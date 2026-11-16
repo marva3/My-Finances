@@ -1,5 +1,9 @@
 import {languages} from './locales.js';
-export const currencies=['UZS','USD'];
+// UZS plus the first 30 individual currencies in the BIS April 2025 FX survey (table 25.2).
+export const currencies = [
+  'UZS','USD','EUR','JPY','GBP','CNY','CHF','AUD','CAD','HKD','SGD','INR','KRW','SEK','NZD','MXN',
+  'NOK','TWD','BRL','ZAR','PLN','DKK','IDR','TRY','THB','ILS','HUF','CZK','CLP','PHP','COP',
+];
 export const expenseCategories=['Еда','Транспорт','Покупки','Жильё','Здоровье','Развлечения','Подписки','Продукты','Кафе и рестораны','Такси и каршеринг','Топливо и парковка','Коммунальные услуги','Связь и интернет','Образование','Путешествия','Одежда и обувь','Дом и ремонт','Спорт','Питомцы','Дети и семья','Страхование','Налоги и сборы','Благотворительность','Другое'];
 export const incomeCategories=['Зарплата','Подработка','Подарки','Фриланс','Премии','Продажи','Арендный доход','Проценты','Дивиденды','Возвраты','Стипендия','Пенсия и пособия','Другое'];
 export function toMinor(value){

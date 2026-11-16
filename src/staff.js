@@ -6,27 +6,23 @@ export const isFinanceOwner = state =>
 export const canReadBackups = state =>
   isFinanceOwner(state) || (!state.demo && state.user?.app_metadata?.finance_role === 'moderator');
 
-export function inviteForm(state) {
-  if (state.demo) return '';
-  if (canReadBackups(state)) {
-    return `<button class="secondary" type="button" data-page="staff">${t('Панель команды')}</button>`;
-  }
-  return `<details class="staff-invite">
-    <summary>${t('Код приглашения модератора')}</summary>
-    <form id="redeem-moderator-invite">
-      <label>${t('Код приглашения')}<input name="code" required pattern="[A-Fa-f0-9]{32}" maxlength="32" autocomplete="off" spellcheck="false"></label>
-      <div class="form-error" role="alert"></div>
-      <button type="submit" class="secondary">${t('Активировать')}</button>
-    </form>
-  </details>`;
-}
+export const adminRoute = () => /^\/admin\/?$/.test(location.pathname);
+const invitationCode = () => /^#invite=([a-f0-9]{32})$/i.exec(location.hash)?.[1]?.toLowerCase();
 
 export function staffPanel(state) {
+  if (!canReadBackups(state)) return `<section class="panel">
+    ${invitationCode()?`<form id="redeem-moderator-invite">
+      <div class="form-error" role="alert"></div>
+      <button type="submit" class="primary">${t('Принять приглашение модератора')}</button>
+    </form>`:`<h2>${t('Доступ закрыт')}</h2>
+      <p>${t('Панель доступна владельцу и модераторам.')}</p>`}
+  </section>`;
   return `<div class="settings-grid">
     <section class="panel">
       <h2>${t('Статистика приложения')}</h2>
       <dl class="staff-stats" id="staff-overview" aria-live="polite"></dl>
     </section>
+    <div class="staff-charts" id="staff-charts"></div>
     <section class="panel">
       <h2>${t('Резервные копии')}</h2>
       <p>${t('Один файл финансовых данных всех пользователей за день.')}</p>
@@ -53,6 +49,30 @@ export function staffPanel(state) {
   </div>`;
 }
 
+function renderCharts(data, format, esc) {
+  const days=data.daily??[];
+  const date=new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short',timeZone:'UTC'});
+  const dailyRows=key=>days.map(row=>[date.format(new Date(row.day+'T12:00:00Z')),row[key]]);
+  const kindNames={income:'Доходы',expense:'Расходы',transfer:'Переводы'};
+  const charts=[
+    ['Регистрации за 30 дней',dailyRows('registrations')],
+    ['Операции за 30 дней',dailyRows('operations')],
+    ['Операции по типам за 30 дней',Object.entries(data.kinds??{}).map(([key,value])=>[t(kindNames[key]),value])],
+    ['Счета по валютам',(data.currencies??[]).map(row=>[row.currency,row.accounts])],
+  ];
+  return charts.map(([heading,rows],index)=>{
+    const max=Math.max(1,...rows.map(([,count])=>count));
+    return `<section class="panel"><h2>${t(heading)}</h2>
+      ${rows.some(([,count])=>count>0)?`<ul class="${index<2?'staff-timeline':'staff-bars'}" aria-label="${t(heading)}">
+        ${rows.map(([label,count])=>`<li title="${esc(label)} · ${format.format(count)}">
+          <span>${esc(label)}</span><strong>${format.format(count)}</strong>
+          <meter aria-hidden="true" max="${max}" value="${Number(count)}"></meter>
+        </li>`).join('')}
+      </ul>`:`<p class="fine">${t('За этот период нет данных.')}</p>`}
+    </section>`;
+  }).join('');
+}
+
 export function bindStaff({db, state, render, toast, ensureUser, esc}) {
   const id = state.user?.id;
   const overview = document.querySelector('#staff-overview');
@@ -68,8 +88,11 @@ export function bindStaff({db, state, render, toast, ensureUser, esc}) {
           ['Пользователи', data.users], ['Счета', data.accounts], ['Операции', data.operations],
           ['Новые операции за 7 дней', data.recentOperations], ['Модераторы', data.moderators],
         ];
-        if (overview.isConnected) overview.innerHTML = metrics.map(([label,value]) =>
-          `<div><dt>${esc(t(label))}</dt><dd>${format.format(value)}</dd></div>`).join('');
+        if (overview.isConnected) {
+          overview.innerHTML = metrics.map(([label,value]) =>
+            `<div><dt>${esc(t(label))}</dt><dd>${format.format(value)}</dd></div>`).join('');
+          document.querySelector('#staff-charts').innerHTML=renderCharts(data,format,esc);
+        }
       } catch {
         if (overview.isConnected) overview.textContent = t('Не удалось загрузить статистику');
       }
@@ -92,7 +115,7 @@ export function bindStaff({db, state, render, toast, ensureUser, esc}) {
       const {data,error} = await db.rpc('finance_moderator_invite', {email,revoke_access:revoke});
       ensureUser(id);
       if (error) throw error;
-      if (output.isConnected) output.textContent = revoke ? t('Доступ отозван') : data;
+      if (output.isConnected) output.textContent = revoke ? t('Доступ отозван') : new URL('/admin#invite='+data,location.origin).href;
     } catch {
       errorLine.textContent = t('Проверь адрес подтверждённого аккаунта.');
     } finally {
@@ -103,7 +126,8 @@ export function bindStaff({db, state, render, toast, ensureUser, esc}) {
   const redeem = document.querySelector('#redeem-moderator-invite');
   if (redeem) redeem.onsubmit = async event => {
     event.preventDefault();
-    const code = redeem.elements.code.value.trim().toLowerCase();
+    const code = invitationCode();
+    if (!code) return;
     const errorLine = redeem.querySelector('.form-error');
     const button = redeem.querySelector('button');
     errorLine.textContent = '';
@@ -120,7 +144,7 @@ export function bindStaff({db, state, render, toast, ensureUser, esc}) {
       ensureUser(id);
       if (error || data.user?.id !== id) throw error ?? Error('Session changed');
       state.user = data.user;
-      state.page = 'staff';
+      history.replaceState(null,'','/admin');
       render();
       toast(t('Доступ модератора открыт'));
     } catch {
