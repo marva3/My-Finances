@@ -177,6 +177,9 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 }
 .profile-trigger[aria-current=page] { border-color: var(--accent); }
 .profile-preferences, .staff-invite { margin-block: 12px; }
+.password-account-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.password-account-actions > .wide { flex-basis: 100%; }
+.password-account-actions button { min-height: 44px; }
 .staff-invite > summary { cursor: pointer; color: var(--accent); }
 .staff-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(115px,1fr)); gap: 10px; }
 .staff-stats div { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
