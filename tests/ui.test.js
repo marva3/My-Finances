@@ -16,5 +16,5 @@ test('demo UI supports account and operation CRUD, filters and cross-currency tr
  click('#add');f=w.document.querySelector('#operation-form');f.querySelector('[value="transfer"]').click();f.elements.amount.value='1000';f.elements.to_account_id.value='c';f.elements.received.value='1';f.elements.note.value='Exchange test';f.dispatchEvent(new w.Event('submit',{cancelable:true}));await wait();assert.match(w.document.querySelector('#operation-results').textContent,/Exchange test/);
  [...w.document.querySelectorAll('.transaction')].find(row=>row.textContent.includes('Exchange test')).querySelector('[data-delete]').click();await wait();assert.doesNotMatch(w.document.querySelector('#operation-results').textContent,/Exchange test/);
  click('[data-page="settings"]');assert.doesNotMatch(w.document.body.textContent,/Резервные копии/);
- click('#signout');assert.ok(w.document.querySelector('#login-form'));dom.window.close();
+ click('#settings-signout');assert.ok(w.document.querySelector('#login-form'));dom.window.close();
 });

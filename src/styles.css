@@ -165,6 +165,24 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 .period-filters button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 .profile-line { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
 .profile-line .avatar { flex: 0 0 auto; }
+.profile-trigger {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+}
+.profile-trigger[aria-current=page] { border-color: var(--accent); }
+.profile-preferences, .staff-invite { margin-block: 12px; }
+.staff-invite > summary { cursor: pointer; color: var(--accent); }
+.staff-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(115px,1fr)); gap: 10px; }
+.staff-stats div { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.staff-stats dt { color: var(--muted); }
+.staff-stats dd { margin: 4px 0 0; font-size: 1.5rem; font-weight: 650; }
+.staff-code { display: block; margin-block: 10px; overflow-wrap: anywhere; user-select: all; }
 
 @media (max-width: 550px) {
   .main header { display: grid; gap: 12px; }

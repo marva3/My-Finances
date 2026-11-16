@@ -17,7 +17,7 @@ const errorMessages = {
 const kinds = {expense:'Расход',income:'Доход'};
 const statuses = {pending:'Ожидает ответа',accepted:'Принята',declined:'Отклонена'};
 export const sharingButton = state => state.demo ? '' :
-  `<button type="button" class="secondary sharing-button" id="open-sharing">${t('Обмен записями')}</button>`;
+  `<button type="button" class="secondary sharing-button" id="open-sharing">${t('Отправить транзакцию')}</button>`;
 
 export function bindSharing({db,state,openModal,submit,toast,ensureUser,activeAccounts,esc,money,load}) {
   const button = document.querySelector('#open-sharing');
@@ -25,7 +25,7 @@ export function bindSharing({db,state,openModal,submit,toast,ensureUser,activeAc
   button.onclick = () => {
     const uid = state.user?.id;
     if (!uid || state.demo) return;
-    openModal(t('Обмен записями'), '<div id="sharing-content"></div>');
+    openModal(t('Отправить транзакцию'), '<div id="sharing-content"></div>');
     const content = document.querySelector('#sharing-content');
     const current = () => content.isConnected && content.closest('dialog').open && state.user?.id===uid && !state.demo;
     const rpc = async (name,args) => {
