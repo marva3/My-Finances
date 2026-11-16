@@ -10,6 +10,11 @@ export const languages = {
 
 // Each row contains the Russian key followed by es, fr, de, pt and it.
 const rows = [
+  ["Выбрать период","Periodo personalizado","Période personnalisée","Eigener Zeitraum","Período personalizado","Periodo personalizzato"],
+  ["Дата начала","Fecha de inicio","Date de début","Startdatum","Data inicial","Data di inizio"],
+  ["Дата окончания","Fecha de fin","Date de fin","Enddatum","Data final","Data di fine"],
+  ["Применить","Aplicar","Appliquer","Anwenden","Aplicar","Applica"],
+  ["Дата окончания должна быть не раньше даты начала.","La fecha de fin debe ser igual o posterior a la de inicio.","La date de fin doit être égale ou postérieure à la date de début.","Das Enddatum darf nicht vor dem Startdatum liegen.","A data final deve ser igual ou posterior à data inicial.","La data di fine deve essere uguale o successiva a quella di inizio."],
   ['Язык','Idioma','Langue','Sprache','Idioma','Lingua'],
   ['Обзор','Resumen','Vue d’ensemble','Übersicht','Visão geral','Panoramica'],
   ['Операции','Movimientos','Transactions','Buchungen','Transações','Movimenti'],

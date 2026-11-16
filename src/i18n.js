@@ -3,6 +3,11 @@ export {languages};
 import {expenseCategories, incomeCategories} from './finance.js';
 
 const english = {
+  "Выбрать период": "Custom period",
+  "Дата начала": "Start date",
+  "Дата окончания": "End date",
+  "Применить": "Apply",
+  "Дата окончания должна быть не раньше даты начала.": "The end date must be on or after the start date.",
   "Язык": "Language",
   "Группа": "Group",
   "Поиск категории": "Find a category",
