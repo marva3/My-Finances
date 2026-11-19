@@ -328,6 +328,25 @@ input,select,textarea{background:var(--field);border:1px solid var(--line);color
 }
 
 .auth-tools { position: absolute; inset: 16px 20px auto auto; display: flex; align-items: center; gap: 8px; }
+.finance-ad {
+  box-sizing: border-box; width: min(728px,calc(100% - 300px));
+  margin: 0 42px 30px auto; padding: 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--panel); color: var(--muted);
+}
+.finance-ad[hidden], .finance-ad:has(ins[data-ad-status="unfilled"]) { display: none; }
+.finance-ad-label { display: block; margin-bottom: 8px; font-size: 10px; }
+@media(min-width:1251px) and (min-height:900px) {
+  .finance-ad {
+    position: fixed; top: 415px; left: 25px; width: 180px;
+    margin: 0; padding: 0; border: 0; background: transparent; color: #b7cbd0; z-index: 11;
+  }
+}
+@media(max-width:1000px) {
+  .finance-ad { width: calc(100% - 128px); margin-right: 24px; }
+}
+@media(max-width:550px) {
+  .finance-ad { width: calc(100% - 34px); margin: 0 17px 100px; }
+}
 .language-toggle {
   width: auto; max-inline-size: 9rem; min-block-size: 36px; padding: 5px 10px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--text);
