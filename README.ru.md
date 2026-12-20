@@ -10,7 +10,7 @@
 [![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen.svg)](tests)
 [![Languages](https://img.shields.io/badge/languages-7-blue.svg)](README.md#languages)
 
-[English version](README.md)
+**[Живая демо](https://allmyfinances.vercel.app)** · [English version](README.md)
 
 <img src="docs/img/home.png" alt="Главный экран: баланс, счета, доходы и расходы за месяц" width="860">
 

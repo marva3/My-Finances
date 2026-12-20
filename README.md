@@ -11,7 +11,7 @@ Accounts, income, expenses, transfers with real exchange amounts, monthly report
 [![Languages](https://img.shields.io/badge/languages-7-blue.svg)](#languages)
 [![Made with](https://img.shields.io/badge/vanilla%20JS-Supabase-3ecf8e.svg)](#stack)
 
-[Русская версия](README.ru.md)
+**[Live demo](https://allmyfinances.vercel.app)** · [Русская версия](README.ru.md)
 
 <img src="docs/img/home.png" alt="Overview screen: balance card, accounts, monthly income and expenses" width="860">
 
@@ -49,7 +49,7 @@ It started as a tool for one person, which is why it is small, fast and has no f
 
 ## Try it in a minute
 
-You do not need a backend to look around. The demo button works offline.
+The quickest way is the [live demo](https://allmyfinances.vercel.app). To run it yourself, you do not need a backend: the demo button works offline.
 
 ```sh
 git clone https://github.com/marva3/My-Finances.git
