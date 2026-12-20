@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/marva3/Marva-s-first-project.git"
+    "url": "git+https://github.com/marva3/My-Finances.git"
   },
   "keywords": [
     "personal-finance",
@@ -25,9 +25,9 @@
   "license": "MIT",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/marva3/Marva-s-first-project/issues"
+    "url": "https://github.com/marva3/My-Finances/issues"
   },
-  "homepage": "https://github.com/marva3/Marva-s-first-project#readme",
+  "homepage": "https://github.com/marva3/My-Finances#readme",
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",
     "esbuild": "0.28.2",

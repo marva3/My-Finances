@@ -48,8 +48,8 @@
 Чтобы посмотреть приложение, бэкенд не нужен. Кнопка демо работает без него.
 
 ```sh
-git clone https://github.com/marva3/Marva-s-first-project.git
-cd Marva-s-first-project
+git clone https://github.com/marva3/My-Finances.git
+cd My-Finances
 npm ci
 npm run build
 python3 -m http.server 8080 -d dist
