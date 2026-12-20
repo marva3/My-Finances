@@ -1,8 +1,7 @@
 {
   "name": "finances",
   "version": "4.5.0",
-  "description": "A place where i can control all my finances",
-  "main": "index.js",
+  "description": "Personal finance tracker for multiple currencies (UZS, USD and more). Runs in the browser, data in your own Supabase project.",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.js"
@@ -11,9 +10,19 @@
     "type": "git",
     "url": "git+https://github.com/marva3/Marva-s-first-project.git"
   },
-  "keywords": [],
+  "keywords": [
+    "personal-finance",
+    "budget",
+    "expense-tracker",
+    "supabase",
+    "vanilla-js",
+    "pwa",
+    "telegram-mini-app",
+    "uzs",
+    "multi-currency"
+  ],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "bugs": {
     "url": "https://github.com/marva3/Marva-s-first-project/issues"

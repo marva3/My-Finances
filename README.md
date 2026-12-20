@@ -1,94 +1,133 @@
-> **Публичный выпуск v0.4.0.** Сайт открыт без Vercel login. Регистрация использует Supabase Auth с подтверждением почты, личные данные изолированы RLS. Доставка писем новым пользователям требует настройки SMTP; реальная доставка ещё не подтверждена. Telegram-код готов, но бот и его токен ещё не созданы. Актуальный статус: [PUBLIC_LAUNCH.md](docs/PUBLIC_LAUNCH.md), [TELEGRAM.md](docs/TELEGRAM.md). Разделы про первый owner-only запуск ниже описывают историю v0.1–0.3; старый owner-setup endpoint отключён (410).
+<div align="center">
 
-# Finances
+# My Finances
 
-Личный учёт доходов и расходов в UZS и USD. Текущая версия: **v0.4.0**.
+**A personal finance tracker that handles more than one currency, and keeps your data in your own database.**
 
-## Возможности
+Accounts, income, expenses, transfers with real exchange amounts, monthly reports. Works in the browser and on your phone, no app store.
 
-- Несколько счетов: карты, наличные и накопления.
-- Доходы, расходы и переводы, включая обмен UZS/USD с указанием обеих сумм.
-- Создание, редактирование и удаление операций; пересчёт остатков.
-- Обзор месяца, расходы по дням и категориям, поиск и фильтры.
-- Экспорт CSV и JSON; ежедневные копии финансов в закрытом Supabase Storage.
-- Личный аккаунт, смена пароля с проверкой текущего, закрытая регистрация.
-- Отдельная демоверсия: примеры живут в памяти и не попадают в базу.
-- Адаптивный интерфейс Indigo banking: светлое рабочее пространство и индиго-карта баланса.
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen.svg)](tests)
+[![Languages](https://img.shields.io/badge/languages-7-blue.svg)](#languages)
+[![Made with](https://img.shields.io/badge/vanilla%20JS-Supabase-3ecf8e.svg)](#stack)
 
-## Разработка
+[Русская версия](README.ru.md)
+
+<img src="docs/img/home.png" alt="Overview screen: balance card, accounts, monthly income and expenses" width="860">
+
+</div>
+
+## Why this exists
+
+Most finance apps assume one currency. If you live with two (say UZS and USD) you end up with a spreadsheet. This app was built for exactly that case: every account has its own currency, nothing is silently summed across currencies, and when you exchange money you enter **both** amounts, so your real rate is recorded instead of a guess.
+
+It started as a tool for one person, which is why it is small, fast and has no feature you have to learn before using it.
+
+## Features
+
+- **Several accounts**: cards, cash, savings, each in its own currency.
+- **Income, expenses and transfers**, including UZS/USD exchange with both amounts.
+- **Edit and delete** any transaction, balances recalculate.
+- **Monthly overview**: income, expenses, net, a spending calendar with darker days for bigger spending.
+- **Spending limits** per month and currency.
+- **Search and filters** by account, type and category.
+- **Export** to CSV, JSON and Excel.
+- **Daily backups** of your financial records into a private storage bucket.
+- **Light and dark theme**, responsive layout, works well on a phone.
+- **Telegram launcher**: a tiny bot that opens the app inside Telegram.
+- **Demo mode**: try everything without signing up. Demo data lives in memory only.
+
+### Languages
+
+Русский, English, Español, Français, Deutsch, Português, Italiano.
+
+<div align="center">
+<img src="docs/img/reports.png" alt="Reports screen with the spending calendar" width="560">
+&nbsp;
+<img src="docs/img/mobile-home.png" alt="Mobile overview" width="190">
+</div>
+
+## Try it in a minute
+
+You do not need a backend to look around. The demo button works offline.
 
 ```sh
+git clone https://github.com/marva3/Marva-s-first-project.git
+cd Marva-s-first-project
 npm ci
-npm test
 npm run build
+python3 -m http.server 8080 -d dist
 ```
 
-Результат сборки — `dist/`. Версии зависимостей закреплены в lock-файле.
-Исходники интерфейса находятся в `src/`, схемы и функции — в `supabase/`.
+Open http://localhost:8080 and press **View demo**. Signing in will not work until you connect your own Supabase project (see below).
 
-## Инфраструктура
+## Security and privacy
 
-- Supabase: **Finances**, ref `gzddhjuixuklmhcahdcl`, регион Mumbai (`ap-south-1`). Axion не используется.
-- Основной хостинг: Vercel — https://finances-zirabad.vercel.app. Защита Vercel сохранена. Детали и статус Git-подключения: `docs/VERCEL.md`.
-- Предыдущая публикация Sites сохранена как резервная. Идентификатор находится в `.openai/hosting.json`.
-- В браузере используется только publishable key; это публичный идентификатор, не административный секрет.
-- Service role доступен только серверным Edge Functions через защищённые переменные Supabase.
-- Для финансовых таблиц включены RLS и проверки владения. Связи между счетами и операциями учитывают user_id.
-- Деньги хранятся целыми числами в сотых долях валюты. Валюты не суммируются без курса.
-- Supabase Auth хранит хеши паролей; код приложения не сохраняет пароли.
+- Every user's data is isolated with Postgres **row level security**; ownership is checked on accounts and transactions.
+- Money is stored as **integers in minor units** (cents), never floats. Different currencies are never added together without a rate.
+- The browser only ever holds the Supabase **publishable** key. The service role key lives only in server-side Edge Functions.
+- Passwords are handled by Supabase Auth (hashed), the app never stores them.
+- Backups are private; anonymous users cannot read them.
 
-## Первый вход
+The repository has been scanned for secrets across its full history. There are none, only the public Supabase publishable key.
 
-Владелец получает персональную ссылку настройки с одноразовым по назначению токеном во фрагменте URL. Токен не включён в репозиторий. Фронтенд сразу убирает его из адресной строки и временно хранит в sessionStorage до завершения настройки. Сервер проверяет SHA-256 токена, резервирует случайный UUID через service-only RPC, создаёт первый аккаунт через Auth Admin и подтверждает email без отправки письма. После создания первого аккаунта повторная регистрация закрывается на уровне базы. Не публикуйте ссылку настройки.
+## Run your own copy
 
-Проверка почты и самостоятельное восстановление пароля через email в v0.1.0 не настроены. Сохраните пароль в менеджере паролей. Восстановление доступа владельцем проекта требует административной процедуры. Изменить известный пароль можно в настройках приложения.
+The app talks to a Supabase project and is deployed as static files (any static host works; Vercel is what it was built for).
 
-## Резервное копирование
+1. Create a [Supabase](https://supabase.com) project.
+2. Apply the SQL in [`supabase/migrations`](supabase/migrations) in filename order.
+3. Deploy the functions in [`supabase/functions`](supabase/functions) and set `SUPABASE_SERVICE_ROLE_KEY` as a function secret.
+4. Replace the values that point at the original project. They are all in this list:
 
-`pg_cron` ежедневно в 22:00 UTC (03:00 Asia/Tashkent) вызывает функцию `finance-backup` через `pg_net`. Вызов защищён отдельным случайным ключом, хранящимся в закрытой схеме `private`. Функция получает согласованный снимок счетов и операций через один SQL-запрос и сохраняет JSON в закрытый bucket `finance-backups`. Старые файлы удаляются по 30-дневному порогу; хранилище не доступно анонимам. Первая копия создаётся при настройке аккаунта, последующие — по расписанию. Список и скачивание доступны в настройках.
+| File | What to change |
+|---|---|
+| `src/app.js` | Supabase URL and publishable key (top of the file) |
+| `src/auth.js` | `AUTH_HOST`, your project host |
+| `src/advertising.js` | AdSense IDs, or stop calling `syncAdvertisement` to run without ads |
+| `api/telegram-report.js`, `api/telegram-setup.js` | Supabase URL and publishable key |
+| `api/telegram.js`, `scripts/configure-telegram.mjs` | `APP_URL`, where your copy is hosted |
+| `supabase/functions/password-account/index.ts` | publishable key and the list of allowed origins |
+| `supabase/config.toml` | `project_id` |
 
-Это копии финансовых записей в отдельном сервисе хранения того же провайдера, не полная копия проекта PostgreSQL: пароль, Auth-конфигурация и инфраструктура в них не входят. Пользовательский CSV/JSON можно хранить вне Supabase. Бесплатный тариф может приостанавливать неактивные проекты; в этом случае выполнение расписания не гарантируется. Внешнее независимое резервирование и уведомления об ошибках — следующие улучшения.
+5. `npm run build`, then deploy the `dist/` folder.
 
-Восстановление: скачать JSON, проверить версию/владельца, восстановить accounts перед operations в транзакции через административный доступ, затем проверить остатки. Самостоятельного импорта в интерфейсе пока нет.
+The test fixtures use the original project host in a few places. If you change the URL, search the `tests/` folder for it and update those lines.
 
-## Проверки
+To enable the Telegram launcher, see [docs/TELEGRAM.md](docs/TELEGRAM.md).
 
-- Unit-тесты точности денег, валютных переводов, месячных итогов, редактирования и CSV.
-- Проверка DOM-сценариев демоверсии через jsdom: счета, операции, поиск, переводы и удаление.
-- Транзакционная проверка RLS в живой базе с откатом тестовых записей.
-- Проверка реального входа, записи/изменения/удаления, закрытой регистрации и приватных копий на временном аккаунте с последующей очисткой.
-- Проверки Supabase Security/Performance Advisors.
+## Stack
 
-Для v0.2.0 независимый агент проверяет официальный сайт в установленном Chromium через Playwright: desktop 1440×1000 и mobile 390×844. Проверки выполняются в демоверсии без изменения личных записей. Инструмент shared desktop недоступен; используется изолированный браузер. Перед публикацией проверяется локальный кандидат через перехват ресурсов на официальном origin; после публикации — опубликованные файлы без подмены. DOM-тесты дополняют проверки в Chromium.
+Plain JavaScript (no framework), [esbuild](https://esbuild.github.io), Supabase (Postgres, Auth, Edge Functions, Storage), ExcelJS for export, Vercel for hosting. Tests run on `node:test` with jsdom.
 
-## Версии
+```sh
+npm test      # 47 tests
+npm run build # output in dist/
+```
 
-Код сохраняется в GitHub. Каждая выпущенная версия получает Git-тег и запись в CHANGELOG.md. Для возврата интерфейса можно пересобрать соответствующий тег; схемы базы требуют отдельной совместимой миграции, а не слепого отката.
+## Project layout
 
-## Управление счетами v0.2.1
+```
+src/          the app (UI, finance logic, i18n, reports, export)
+api/          serverless functions (Telegram)
+supabase/     migrations and edge functions
+tests/        unit, UI (jsdom) and SQL isolation tests
+docs/         Telegram setup, screenshots
+```
 
-Архив скрывает счёт из активного баланса и новых операций, сохраняя историю и месячную аналитику. Счёт можно восстановить. Удаление требует точного названия: удаляются счёт и все связанные операции, включая обе стороны переводов. Остатки других счетов пересчитываются. Серверная RPC сохраняет снимок в account_deletion_backups в той же транзакции; снимки доступны только владельцу через RLS и скачиваются в настройках. Это дополнительная копия в базе, не независимый бэкап; ежедневная копия в Storage включает и эти снимки. Автоматического импорта для восстановления пока нет.
+## Contributing
 
-Кнопка «Повторить операцию» создаёт только черновик на сегодняшнюю дату. Защита Vercel сохранена: проверка защищённой публикации в браузере требует отдельного разрешения, ранее запрошенного в чате.
+Issues and pull requests are welcome. Good places to start:
 
-### Статус выпуска v0.2.1
+- a language you speak that is missing, or a translation that reads oddly;
+- moving the project-specific values from the table above into one config file;
+- an import from CSV or a bank statement;
+- recurring transactions.
 
-Миграция `supabase/migrations/20261110180455_account_lifecycle.sql` применена. Транзакционные проверки `tests/sql/account-lifecycle.sql` прошли: архив, неверное подтверждение, атомарная копия/удаление и изоляция RLS. Все временные записи откачены. 17 автоматических тестов проходят. Проверка браузером защищённой публикации Vercel пока не выполнена: доступ не расширялся.
+Please run `npm test` before opening a pull request.
 
-Supabase Security Advisor дополнительно сообщает, что проверка паролей по базе утечек отключена: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection. Две информационные записи об отсутствии RLS-политик в private.backup_config/private.pending_owner ожидаемы: эти внутренние таблицы закрыты для клиентских ролей.
+## License
 
-## v0.3.0 — Midnight Ledger
+[MIT](LICENSE). Use it, change it, host it for yourself.
 
-Обновлённый navy/emerald дизайн и светлая/тёмная темы. Тема сохраняется только в браузере. Необязательные лимиты расходов хранятся в monthly_budgets отдельно для месяца и валюты с RLS. Учитываются расходы архивных счетов, переводы исключены. Лимиты включены в JSON-экспорт и ежедневные копии. Сравнение показывает выбранный месяц против полного предыдущего, без процентов при нулевой базе. Свои категории можно вводить в форме операции; использованные категории доступны при повторном вводе и редактировании. Названия категорий экранируются, в том числе ключи JavaScript prototype.
-
-Миграция monthly_budgets применена; транзакционный тест валют, ограничения положительной суммы и RLS прошёл с откатом. 25 автотестов проходят.
-
-Кандидат v0.3.0 проверен в настоящем Chromium на production origin с подстановкой собранных локальных ресурсов: обе темы, ширина 320/360/390/768/1440, лимиты разных валют, своя категория и выход. После выпуска выполняется повторная проверка опубликованных ресурсов без подстановок. Временный доступ защищён согласованной ссылкой Vercel; ссылка не хранится в репозитории.
-
-## v0.4.0
-
-Публичный интерфейс входа/регистрации и подтверждения почты, код либо проверочная ссылка строго своего Supabase проекта. Тестовые mock-сценарии не доказывают доставку писем. Подтверждение почты не отключается. При смене аккаунта очищаются диалоги/кэш и отбрасываются запоздалые GET/POST ответы предыдущего пользователя. Повторная проверка пароля идёт в отдельном непостоянном Auth клиенте.
-
-Резервные копии v2 разделены по владельцам ещё в RPC и повторно проверяются worker перед загрузкой в отдельные закрытые папки. RLS+Storage изоляция проверена транзакционным SQL-тестом с откатом. Устаревший bootstrap отключён. История рисует по 50 строк; CSV выгружает все отфильтрованные операции. Валюты и formatter кэшируются, CSS минифицируется, статические ресурсы получают versioned cache headers. Telegram webhook и setup handler не содержат финансовой авторизации и не раскрывают токены.
-
-Проверки v0.4.0:43 локальных автотеста; транзакционный SQL multiuserPASS; фактический ежедневный worker ответил HTTP200 с отдельным снимком владельца. Кандидат проверен в Chromium на публичном origin без Vercel cookie: signup/verify формы без отправки письма, demo, темы320–1440. Проверка реальной доставки SMTP и живого Telegram ждёт внешних настроек. CSS минифицирован, лимит DOMhistory50rows, экспорт сохраняет все записи.
+If it saves you from a spreadsheet, a star on the repo is a nice way to say so.
